@@ -1,0 +1,100 @@
+[
+  {
+    "N": 4,
+    "n": 8,
+    "max_basis": 8,
+    "repeats": 3,
+    "median_seconds": 0.0976576930002011,
+    "times": [
+      0.09582564799984539,
+      0.0976576930002011,
+      0.09874603299977025
+    ],
+    "basis": 8,
+    "gain": 0.5000000000000004,
+    "relative_error": 8.881784197001252e-16,
+    "factorizations": 4,
+    "shift_solves": 5
+  },
+  {
+    "N": 8,
+    "n": 16,
+    "max_basis": 16,
+    "repeats": 3,
+    "median_seconds": 0.23776289599982192,
+    "times": [
+      0.25186705599980996,
+      0.23354905300038808,
+      0.23776289599982192
+    ],
+    "basis": 16,
+    "gain": 0.5000000000000002,
+    "relative_error": 4.440892098500626e-16,
+    "factorizations": 8,
+    "shift_solves": 9
+  },
+  {
+    "N": 16,
+    "n": 32,
+    "max_basis": 22,
+    "repeats": 3,
+    "median_seconds": 0.35906994700008,
+    "times": [
+      0.3843627990004279,
+      0.35906994700008,
+      0.3478307099999256
+    ],
+    "basis": 22,
+    "gain": 0.4999968655889529,
+    "relative_error": 6.268822094201987e-06,
+    "factorizations": 11,
+    "shift_solves": 12
+  },
+  {
+    "N": 32,
+    "n": 64,
+    "max_basis": 32,
+    "repeats": 3,
+    "median_seconds": 0.603896265000003,
+    "times": [
+      0.603896265000003,
+      0.6023520270000517,
+      0.6582171009999911
+    ],
+    "basis": 32,
+    "gain": 0.49999903458067524,
+    "relative_error": 1.9308386495220375e-06,
+    "factorizations": 16,
+    "shift_solves": 17
+  },
+  {
+    "N": 64,
+    "n": 128,
+    "max_basis": 44,
+    "repeats": 1,
+    "median_seconds": 1.1257224010000755,
+    "times": [
+      1.1257224010000755
+    ],
+    "basis": 44,
+    "gain": 0.4999992513240025,
+    "relative_error": 1.497351994950158e-06,
+    "factorizations": 22,
+    "shift_solves": 23
+  },
+  {
+    "N": 128,
+    "n": 256,
+    "max_basis": 66,
+    "repeats": 1,
+    "median_seconds": 2.3913754329996664,
+    "times": [
+      2.3913754329996664
+    ],
+    "basis": 66,
+    "gain": 0.49999804065323916,
+    "relative_error": 3.918693521676175e-06,
+    "factorizations": 33,
+    "shift_solves": 34
+  }
+]

@@ -1,0 +1,20 @@
+{
+  "certified_enclosure": true,
+  "coverage_verified": true,
+  "requested_gap_met": true,
+  "omega_interval": [
+    -1.0,
+    2.0
+  ],
+  "certified_lower": "4.5639346848806236496420250350452513834979165161888311730213705414486346860553670",
+  "certified_upper": "4.6519316671164945208512945297202577797717563784212927455078406536687986880254495",
+  "certified_gap": "0.08799698223587087120926949468",
+  "target_gap": "0.1000000000000000055511151231",
+  "sampled_max_gain_noncertifying_diagnostic": 4.563963379036453,
+  "sampled_max_frequency_noncertifying_diagnostic": 0.012499999999999956,
+  "cells": 61,
+  "evaluations": 119,
+  "subdivisions": 58,
+  "precision_digits": 80,
+  "note": "The sampled maximum is diagnostic only. The certified enclosure is established by interval residual bounds and the Taylor majorant over each cell."
+}

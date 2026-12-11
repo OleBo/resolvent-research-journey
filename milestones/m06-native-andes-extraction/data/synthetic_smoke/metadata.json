@@ -1,0 +1,5 @@
+{
+  "schema_version": "1.0",
+  "dataset": "synthetic smoke test only",
+  "warning": "Not an ANDES case and not a power-system result."
+}

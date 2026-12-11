@@ -1,0 +1,66 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm]{geometry}
+\usepackage{fontspec}
+\setmainfont{Latin Modern Roman}
+\usepackage{amsmath,amssymb,mathtools,bm}
+\usepackage{booktabs,tabularx,array,longtable}
+\usepackage{graphicx,float}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{microtype}
+\emergencystretch=2em
+\usepackage{enumitem}
+\setlist{nosep}
+\hypersetup{colorlinks=true,linkcolor=blue!45!black,urlcolor=blue!45!black,citecolor=blue!45!black}
+\graphicspath{{figures/}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Hinf}{H_{\infty}}
+\newcommand{\norm}[1]{\left\lVert #1\right\rVert}
+\newcommand{\sigmin}{\sigma_{\min}}
+\newcommand{\sigmax}{\sigma_{\max}}
+\title{Milestone 00 — Goal-Oriented Sparse Resolvent Prototype}
+\author{Olaf Bochmann\\\small Reproducible research journey on resolvent computation}
+\date{9 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+This report documents the initial matrix-free input--output resolvent solver: shifted Krylov solves, primal/adjoint actions, singular-triplet estimation, frequency-shared block Arnoldi, and goal-oriented residual correction. It distinguishes numerical estimates from verified bounds and retains the original benchmark evidence alongside a fresh lightweight reproduction.
+\end{abstract}
+\tableofcontents\vspace{1em}
+
+\section{Research question}
+The first prototype asks how to compute the transfer response
+\[
+H(z)=C(zI-A)^{-1}B+D
+\]
+without constructing the full resolvent. It combines independent shifted sparse solves, primal and adjoint actions, leading singular-triplet iteration, and a frequency-shared block Krylov projection. The residual correction uses
+\[
+H(z)-\widehat H(z)=C(zI-A)^{-1}F(z),
+\]
+where $F=B-(zI-A)\widehat X$. This is an output-oriented a-posteriori correction; it is not automatically a rigorous error bound.
+
+\section{Recorded larger benchmark}
+The archived 1,200-state experiment used eight inputs and outputs, nine frequencies, and a sparse directed acyclic model with 7,185 nonzeros. Independent GMRES took 2.095 s; recycled GCROT(m,k) took 6.595 s. A frequency-shared block Arnoldi model of dimension 176, followed by full-order residual validation/correction, completed its measured online phase in 0.701 s. The offline basis-dimension search (1.117 s) was not included in that online number. The maximum projected gain difference against the GMRES baseline was $8.95\times10^{-7}$, meeting the $10^{-6}$ benchmark tolerance. These are historical local wall-clock measurements, not portable performance claims.
+
+\begin{table}[H]\centering\small
+\caption{Selected archived results for the 1,200-state prototype.}\begin{tabular}{lrr}
+\toprule Method & Time [s] & Key result\\\midrule
+Independent GMRES & 2.095 & 9,305 sparse matvecs\\
+Recycled GCROT(m,k) & 6.595 & 10,432 sparse matvecs\\
+Block Arnoldi + residual validation & 0.701 & max gain diff. $8.95\times10^{-7}$\\
+Offline basis search & 1.117 & excluded from online time\\
+\bottomrule\end{tabular}\end{table}
+
+\section{Fresh deterministic quick run}
+The repository regenerates a smaller 120-state upper-banded non-normal chain with three input/output channels and seven frequencies. The current rerun reports a 36-dimensional projected space, maximum matrix-free left and right singular residuals of $1.42\times10^{-12}$ and $1.60\times10^{-12}$, and maximum ROM gain difference $1.38\times10^{-16}$ against a dense diagnostic. The goal-oriented correction indicator peaks at $3.14\times10^{-12}$. All these quick-run quantities are ordinary floating-point diagnostics; no verified inverse bound or outward-rounded arithmetic is used.
+
+\begin{figure}[H]\centering\includegraphics[width=.92\textwidth]{m00_frequency_gain.png}\caption{Fresh quick-run frequency sweep. The direct dense curve is used only as a numerical reference.}\end{figure}
+
+\section{Reproducibility}
+From this package directory run \texttt{python -m pip install -e ".[test]"}, \texttt{pytest -q}, and \texttt{python experiments/run\_quick\_demo.py --n 120 --channels 3 --basis 36}. The larger archived run is retained under \texttt{results/recorded/}; the quick run writes CSV, JSON and a figure under \texttt{results/rerun\_quick/}.
+
+\section{Limitations}
+The initial prototype provides the computational motivation for the rest of the journey, but residual indicators depend on conditioning and the validity of inverse-norm estimates. It does not certify continuous frequency bands. The repository retains this milestone because its matrix-free solver and goal-oriented viewpoint motivate the later verified bounds.
+
+\end{document}

@@ -1,0 +1,245 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm]{geometry}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{booktabs,tabularx,longtable,array}
+\usepackage{graphicx}
+\usepackage{microtype}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue}
+\setlist{nosep}
+\title{Benchmarking Verified Continuous-Band Resolvent Gain Enclosures\\
+\large Against Global $H_\infty$ Threshold Diagnostics and Adaptive Rational Krylov}
+\author{Olaf Bochmann \\ Research prototype comparison}
+\date{10 December 2026}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+This report compares a verified finite-band enclosure of the maximum input-output resolvent gain with (i) a transparent reimplementation of an adaptive tangential rational Krylov strategy, (ii) an experimental sparse shift-and-invert threshold scan inspired by a published global $L_\infty/H_\infty$ certification method, and (iii) a dense Hamiltonian-pencil threshold diagnostic. The benchmark is a family of sparse, non-normal MIMO chains with an exactly known transfer function and global $H_\infty$ norm. This provides a controlled accuracy reference while increasing the coupling and reducing a verified dissipativity margin as the dimension grows.
+
+The main result is negative but useful: on this benchmark, the current verified interval method does not achieve comparable accuracy at lower cost. At a coarse 10\% enclosure-width target it is slower than rational Krylov and the floating-point threshold scan, while returning a genuinely verified continuous-band enclosure. Tightening its target to 0.1\% is expensive: it takes approximately 12.2 s for 8 states and 23.4 s for 16 states, while the 32-state run did not complete within the experiment budget. The rational Krylov approximation reaches peak-gain errors around $10^{-6}$ to $10^{-5}$ through 512 states in a few seconds, but its final basis order was selected by a post-hoc sweep using the known exact norm, and it becomes numerically unreliable at 1024 states. The SMV-style scan gives a narrow numerical bracket through 128 states but is not a verified reproduction of the published algorithm; it fails to resolve the initial bracket at 256 states. The dense Hamiltonian diagnostic is extremely fast at these small dimensions but is not a scalable sparse or interval-certified comparator.
+
+These results do not establish a new algorithm or a performance advantage. They identify the current bottleneck: the rigorous interval enclosure is too conservative and expensive relative to established approximate methods on this problem family. The package is intended as a reproducible baseline and a guide to the next research iteration.
+\end{abstract}
+
+\section{Question and scope}
+The experiment addresses the following question:
+\begin{quote}
+Can the combination of goal-oriented residual estimation and verified interval subdivision enclose the maximum observable amplification over a continuous frequency band at comparable accuracy and lower computational cost than established global $H_\infty$ and adaptive rational-Krylov approaches?
+\end{quote}
+We distinguish three output types that should not be conflated:
+\begin{enumerate}
+  \item an approximation to the peak gain, with a posteriori but non-verified error assessment;
+  \item a floating-point threshold bracket for the global peak;
+  \item a mathematically verified enclosure of the continuous-band maximum, optionally extended to the full frequency axis by a separate tail bound.
+\end{enumerate}
+A narrow numerical bracket is not automatically a verified certificate. Conversely, a verified enclosure may be too wide to be useful at reasonable cost.
+
+\section{Benchmark family}
+Let $N$ be the number of two-dimensional blocks and $n=2N$ the state dimension. Define
+\[
+ A_N=I_N\otimes(-dI_2+\omega_0J)+k_NS_N\otimes I_2,
+ \qquad J=\begin{pmatrix}0&-1\\1&0\end{pmatrix},
+\]
+where $S_N$ is the first superdiagonal shift. We set
+\[
+ d=1,\qquad \omega_0=1.2,\qquad
+ k_N=0.5^{1/(N-1)},\qquad E=I,\qquad D=0.
+\]
+The two input channels act on the final block and the two output channels observe the first block, both with unit scaling. Thus $\operatorname{nnz}(A_N)=6N-2$.
+
+The transfer matrix can be evaluated analytically. Its largest singular value is
+\[
+ \gamma_N(\omega)=\sigma_{\max}(H_N(i\omega))
+ =\frac{k_N^{N-1}}
+ {\bigl(1+(|\omega|-1.2)^2\bigr)^{N/2}}.
+\]
+Therefore
+\[
+ \|H_N\|_{H_\infty}=\sup_{\omega\in\mathbb R}\gamma_N(\omega)
+ =k_N^{N-1}=0.5,
+\]
+attained at $\omega=\pm1.2$ for every $N$. The benchmark keeps the true gain fixed while $k_N\to1$ and the Hermitian-part coercivity margin decreases. This is a controlled stress test, not a physical model.
+
+For this structured chain,
+\[
+ \operatorname{Herm}(i\omega I-A_N)
+ =I-\frac{k_N}{2}(S_N+S_N^*)\otimes I_2,
+\]
+so the exact smallest eigenvalue of the Hermitian part is
+\[
+ \beta_N=1-k_N\cos\left(\frac{\pi}{N+1}\right)>0.
+\]
+An outward-rounded interval evaluation of this expression gives a valid frequency-independent lower bound on $\sigma_{\min}(i\omega I-A_N)$. In the coarse enclosure runs, the less sharp directed-rounded Hermitian Gershgorin bound was used; in the strict runs, the sharper structured expression above was interval-evaluated.
+
+For $|\omega|\geq W>\|A_N\|_2$, the transfer moments $CA_N^jB$ vanish for $j<N-1$. Hence a tail estimate is
+\[
+ \|H_N(i\omega)\|_2\leq
+ \frac{\|C\|_2\|B\|_2\,a_N^{N-1}}
+ {W^N(1-a_N/W)},\qquad
+ a_N=\sqrt{d^2+\omega_0^2}+k_N,
+\]
+provided $W>a_N$. We use $W=4$. The scalar bound is evaluated with outward rounding. This allows the finite-band enclosure on $[-4,4]$ to be extended to the whole real axis for the cases where the tail bound lies below the band lower bound.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=.82\linewidth]{../results/figures/exact_reference_response.png}
+\caption{Exact input-output gain for the 32-state benchmark. The dense frequency curve is shown only as an analytic reference.}
+\end{figure}
+
+\section{Methods compared}
+\subsection{Verified continuous-band interval enclosure}
+At each cell centre $\omega_0$, the method computes candidate primal and adjoint states $X,Y$ and encloses their residuals
+\[
+ F=B-MX,\qquad G=C^*-M^*Y,\qquad M=i\omega_0E-A.
+\]
+The exact transfer error identity is
+\[
+ H(i\omega_0)-(CX+D)=Y^*F+G^*M^{-1}F.
+\]
+Given a verified $\beta_0\leq\sigma_{\min}(M)$, this yields
+\[
+ \|H-\widehat H\|_2\leq
+ \|Y^*F\|_2+\frac{\|G\|_F\|F\|_F}{\beta_0}.
+\]
+The local gain and derivative are then enclosed, and a second-derivative bound controls the Taylor remainder over each cell. The adaptive subdivision procedure returns an enclosure for the continuous-band maximum. The proof uses outward-rounded interval arithmetic for the residual and small-matrix quantities; floating-point sparse solves generate candidates but are not trusted as certificates.
+
+\subsection{Adaptive tangential rational Krylov}
+The rational-Krylov baseline is a transparent Python reimplementation of the residual-driven adaptive tangential strategy in Druskin, Simoncini and Zaslavsky (2014). It samples the boundary of the convex hull of mirrored reduced Ritz values, selects a shift and a principal right tangential direction from the projected residual, and adds conjugate directions for real systems. It uses the compact residual formula to reduce the shift-selection calculation to small matrices.
+
+This is not the authors' software and not a bit-for-bit reproduction. For the reported accuracy comparison, the final basis dimensions were selected through a post-hoc sweep using the known analytic $H_\infty$ value. The sweep time is excluded. Thus the reported execution times measure the selected-order method, not a fully autonomous stopping strategy. At $n=8$ and $n=16$, the selected basis spans the full state space.
+
+\subsection{SMV-style sparse shift-and-invert threshold scan}
+Schwerdtner, Mengi and Voigt (2020) propose a global optimality method for descriptor systems using a structured even matrix pencil, shift-and-invert Arnoldi and interval subdivision on the imaginary axis. Our Python implementation translates the core structured transformation and scan for standard systems with $E=I$, $D=0$.
+
+Important limitation: the numerical eigenvalue exclusion radii in our implementation are based on floating-point Arnoldi eigenvalue approximations with a heuristic safety factor. There are no verified eigenvalue-inclusion regions. The returned intervals are therefore numerical threshold brackets, not verified global certificates, and this is not a formal reproduction of the published algorithm or its software.
+
+\subsection{Dense Hamiltonian threshold diagnostic}
+A dense Hamiltonian-pencil eigenvalue test is included as a small/medium diagnostic. It performs threshold bisection and evaluates the distance of computed Hamiltonian eigenvalues to the imaginary axis. It uses floating-point dense eigenvalue calculations and does not provide verified rounding-error margins. Its excellent small-problem timings should not be interpreted as evidence of sparse scalability.
+
+\section{Results}
+\subsection{Peak-gain approximation and threshold brackets}
+Table~\ref{tab:main} reports the rational-Krylov approximation error and the threshold-scan bracket width. For the SMV-style scan, the relative bracket width is measured against the exact norm $0.5$. The same bracket was returned for all resolved sizes up to 128 states.
+
+\begin{table}[ht]
+\centering\small
+\caption{Adaptive rational Krylov and SMV-style threshold scan. The rational-Krylov order was selected post hoc; SMV-style brackets are not verified.}
+\label{tab:main}
+\begin{tabular}{r r r r r r}
+\toprule
+$n$ & RK time (s) & RK relative gain error & RK basis & SMV time (s) & SMV bracket width / $0.5$\\
+\midrule
+8   & 0.098 & $8.9\times10^{-16}$ & 8   & 0.172 & $7.03\times10^{-4}$\\
+16  & 0.238 & $4.4\times10^{-16}$ & 16  & 0.287 & $7.03\times10^{-4}$\\
+32  & 0.359 & $6.3\times10^{-6}$  & 22  & 0.602 & $7.03\times10^{-4}$\\
+64  & 0.604 & $1.9\times10^{-6}$  & 32  & 1.397 & $7.03\times10^{-4}$\\
+128 & 1.126 & $1.5\times10^{-6}$  & 44  & 6.492 & $7.03\times10^{-4}$\\
+256 & 2.391 & $3.9\times10^{-6}$  & 66  & 14.991 & unresolved\\
+512 & 3.373 & $4.2\times10^{-5}$  & 100 & -- & --\\
+1024& 4.568 & $9.85\times10^{-1}$ & 104 & -- & --\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The rational-Krylov baseline is effective for this family through 512 states, but at 1024 states its compact projection factor becomes severely ill-conditioned (reported reciprocal condition estimates descend to approximately $10^{-18}$), and the peak estimate is wrong by almost 99\%. This is a useful failure mode, not a successful large-scale result. At 512 states the relative error has already increased to about $4.2\times10^{-5}$.
+
+The SMV-style scan returns a narrow bracket through 128 states. At 256 states it does not validate the initial threshold bracket and returns unresolved. This is not a false classification, but it does show a robustness limitation of this implementation.
+
+\subsection{Verified continuous-band enclosure}
+The coarse interval run targets a relative enclosure width of 10\%. It successfully certifies the band and, with the separate high-frequency tail estimate, the global norm for the listed sizes. Its enclosures are much wider than the rational-Krylov peak errors and SMV-style threshold brackets.
+
+\begin{table}[ht]
+\centering\small
+\caption{Verified enclosure results. Relative width is $(\Gamma_U-\Gamma_L)/0.5$.}
+\label{tab:band}
+\begin{tabular}{r r r r r}
+\toprule
+$n$ & Time (s) & Cells & Relative width & Target\\
+\midrule
+8  & 1.024 & 50  & $8.44\times10^{-2}$ & 10\%\\
+16 & 3.038 & 76  & $9.20\times10^{-2}$ & 10\%\\
+32 & 9.570 & 116 & $8.78\times10^{-2}$ & 10\%\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+At the stricter 0.1\% relative enclosure-width target, the results are:
+\begin{itemize}
+\item $n=8$: 12.24 s, 482 cells, relative width $9.91\times10^{-4}$;
+\item $n=16$: 23.35 s, 544 cells, relative width $9.86\times10^{-4}$;
+\item $n=32$: did not complete within approximately 216 additional seconds with a 650-cell budget; no certificate was returned.
+\end{itemize}
+A separate rerun of the coarse $n=64$ interval case did not finish within a 300-second command budget, although an earlier run recorded 25.9 s. This discrepancy means the coarse interval timing at that size is not reproducible enough to report as a stable result. We retain the timeout as a limitation rather than choosing the more favorable timing.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=.9\linewidth]{../results/figures/runtime_comparison.png}
+\caption{Wall-clock comparison. The verified-band curves use two different requested enclosure widths (10\% and 0.1\%) and should not be read as equal-accuracy points.}
+\end{figure}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=.9\linewidth]{../results/figures/accuracy_comparison.png}
+\caption{Accuracy and enclosure-width indicators. They have different meanings: approximation error, floating-point threshold-bracket width and verified enclosure width are not interchangeable.}
+\end{figure}
+
+\subsection{Dense Hamiltonian diagnostic}
+The dense Hamiltonian bisection returned the same bracket $[0.49984375,0.5001953125]$ (relative width $7.03\times10^{-4}$ against the exact norm) in nine tests. Single-run times were 0.0025, 0.0026, 0.0070, 0.0562 and 0.264 s for $n=8,16,32,64,128$, respectively. These results are only diagnostic because the calculation uses dense floating-point eigenvalues. They also show that, for this small benchmark family, conventional dense threshold tests can be extremely competitive.
+
+\section{Runtime and accuracy environment}
+The fresh reruns used Linux in a KVM guest on an AMD EPYC 9V74 host, with three CPUs allocated to the container. The software versions were Python 3.13.5, NumPy 2.3.5 and SciPy 1.17.0. BLAS threading was pinned to one thread using \texttt{OPENBLAS\_NUM\_THREADS=1} and \texttt{OMP\_NUM\_THREADS=1}. Rational-Krylov timings for $n\leq64$ are medians of three runs; larger rational-Krylov timings are single runs. SMV-style, dense Hamiltonian and band-enclosure timings are single runs. No GPU tests were performed.
+
+\section{Interpretation}
+The benchmark does not show a computational advantage for the current verified interval method. At coarse tolerance it is slower than the approximate methods, and at 0.1\% enclosure width the cost grows sharply with dimension. The rational-Krylov baseline is much faster, but its reported final orders were selected with knowledge of the exact norm and its projection became unstable at the largest tested size. The SMV-style scan is faster than the verified enclosure through 128 states, but our implementation is not rigorously verified and fails to resolve the 256-state case. The dense Hamiltonian approach is very fast at the tested sizes but is not a sparse scalable implementation.
+
+The current evidence therefore supports a narrower conclusion:
+\begin{quote}
+The verified interval method provides a stronger type of numerical statement than the approximate baselines on this benchmark, but it does not yet provide comparable accuracy at lower computational cost. The main research bottleneck is the conservatism and cost of continuous interval bounds, not the construction of the pointwise residual identity alone.
+\end{quote}
+
+\section{Limitations and next experiments}
+A publishable numerical-methodology contribution requires more than this benchmark. The next steps are:
+\begin{enumerate}
+\item compare against the original HINORM/LINORM implementation or a faithful reproduction of the published structured-pencil certification method, including verified or otherwise rigorously justified eigenvalue exclusion;
+\item compare against established adaptive rational Arnoldi and model-reduction software at matched full-transfer and peak-gain tolerances, including all offline basis-selection costs;
+\item stabilize the compact residual calculation when its triangular/projection factor becomes ill-conditioned, and report condition-aware breakdown safeguards;
+\item improve the interval method with sharper local resolvent bounds, reduced dual residual estimators and adaptive rational shifts;
+\item validate on at least one physically grounded sparse descriptor model, for example a power-system DAE linearization, while preserving the descriptor structure;
+\item repeat timings with controlled hardware, memory accounting and, eventually, GPU preconditioning and mixed precision.
+\end{enumerate}
+
+The official HINORM/LINORM MATLAB packages exist, and a later LINORM\_SUBSP package is also publicly available, but none was executed in this environment because MATLAB/Octave was unavailable. The dense and SMV-style results above must therefore not be presented as a direct head-to-head with those reference implementations.
+
+\section{Conclusion}
+The decisive experiment currently returns a clear negative result on cost: for the tested sparse oscillatory chain, the verified finite-band interval method is substantially slower than approximate rational-Krylov peak estimation and the floating-point SMV-style threshold scan at the tested dimensions. Its value is the verified continuous-band enclosure, not speed. The rational-Krylov method has a marked conditioning failure at 1024 states, while the SMV-style translation becomes unresolved at 256 states. The comparison therefore identifies concrete algorithmic weaknesses on both sides, but it does not yet establish a new method with a demonstrated performance advantage.
+
+\begin{thebibliography}{9}
+\bibitem{SMV2020}
+P. Schwerdtner, E. Mengi, and M. Voigt,
+\newblock Certifying global optimality for the $L_\infty$-norm computation of large-scale descriptor systems,
+\newblock \emph{IFAC-PapersOnLine}, 53(2), 4279--4284, 2020.
+\newblock doi:10.1016/j.ifacol.2020.12.2482.
+
+\bibitem{DS2011}
+V. Druskin and V. Simoncini,
+\newblock Adaptive rational Krylov subspaces for large-scale dynamical systems,
+\newblock \emph{Systems \& Control Letters}, 60(8), 546--560, 2011.
+\newblock doi:10.1016/j.sysconle.2011.04.013.
+
+\bibitem{DSZ2014}
+V. Druskin, V. Simoncini, and M. Zaslavsky,
+\newblock Adaptive tangential interpolation in rational Krylov subspaces for MIMO model reduction,
+\newblock \emph{SIAM Journal on Matrix Analysis and Applications}, 35(2), 476--498, 2014.
+\newblock doi:10.1137/120898784.
+
+\bibitem{HINORM}
+M. Voigt, "MATLAB Codes for Computing the $H_\infty$-/$L_\infty$-Norm for Large-Scale Descriptor Systems," MPI Magdeburg software page, HINORM/LINORM packages, available at \url{https://cscproxy.mpi-magdeburg.mpg.de/mpcsc/software/infnorm.php?lang=en}.
+\newblock The packages were not executed in this benchmark.
+
+\bibitem{LINORMSUBSP}
+N. Aliyev, E. Mengi, P. Schwerdtner, and M. Voigt, "LINORM\_SUBSP v1.3: $L_\infty$-norm computation for high-dimensional problems via rational approximation," Zenodo software record, 2024, \url{https://zenodo.org/records/11506531}.
+\end{thebibliography}
+
+\end{document}

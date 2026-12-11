@@ -1,0 +1,57 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm]{geometry}
+\usepackage{fontspec}
+\setmainfont{Latin Modern Roman}
+\usepackage{amsmath,amssymb,mathtools,bm}
+\usepackage{booktabs,tabularx,array,longtable}
+\usepackage{graphicx,float}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{microtype}
+\emergencystretch=2em
+\usepackage{enumitem}
+\setlist{nosep}
+\hypersetup{colorlinks=true,linkcolor=blue!45!black,urlcolor=blue!45!black,citecolor=blue!45!black}
+\graphicspath{{figures/}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Hinf}{H_{\infty}}
+\newcommand{\norm}[1]{\left\lVert #1\right\rVert}
+\newcommand{\sigmin}{\sigma_{\min}}
+\newcommand{\sigmax}{\sigma_{\max}}
+\title{Milestone 03 — Adaptive Large-Scale Computation and Mixed Precision}
+\author{Olaf Bochmann\\\small Reproducible research journey on resolvent computation}
+\date{9–11 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+This milestone investigates frequency-shared reduced bases and mixed-precision iterative refinement on a 5,000-state sparse non-normal system. It records matched five-repeat timings, operator-work counts, high-precision checks, and the important distinction between conditional residual indicators and continuous-band certificates.
+\end{abstract}
+\tableofcontents\vspace{1em}
+
+\section{Model and workload}
+The benchmark is the sparse dissipative non-normal chain $A=-4I+3S$ with $n=5000$, 9,999 nonzeros, three inputs and three outputs. The experiment evaluates 22 unique frequencies in the union of a five-node training set and a 21-node validation grid. The linear-solve target is $10^{-11}$; the gain-difference target is $10^{-6}$.
+
+\section{Five-repeat timing rerun}
+\begin{table}[H]\centering\small
+\caption{Fresh five-repeat medians from the latest local rerun, single-process workload.}\begin{tabular}{lrr}
+\toprule Method & Median [s] & Relative to direct\\\midrule
+Direct FP64, 22-frequency union & 1.187 & 1.00$\times$\\
+Adaptive FP64, train + validation & 0.856 & 1.39$\times$\\
+Adaptive mixed precision, train + validation & 0.636 & 1.87$\times$\\
+\bottomrule\end{tabular}\end{table}
+The environment used one BLAS/OpenMP thread and three visible CPUs. These timings are local measurements, not a general performance claim. The direct method solves the unique union once; the adaptive methods perform training and then validation refinement, so the comparison matches output workload but not identical internal work.
+
+\section{Work and accuracy}
+Both adaptive methods selected a 42-dimensional basis. Adaptive FP64 used 2,666 high-precision sparse products plus 42 basis products, compared with 4,040 high-precision products in the direct baseline. The automatic precision policy used 2,749 low-precision products and 186 high-precision products. Its maximum observed relative gain difference against direct FP64 was $2.26\times10^{-10}$. The maximum conditional bound on the reused validation grid was $4.13\times10^{-7}$.
+
+\begin{figure}[H]\centering\includegraphics[width=.86\textwidth]{m03_timing.png}\caption{Fresh five-repeat timing comparison on the 5,000-state chain.}\end{figure}
+\begin{figure}[H]\centering\includegraphics[width=.86\textwidth]{m03_adaptive_convergence.png}\caption{Adaptive basis and convergence diagnostics from the archived full experiment.}\end{figure}
+
+\section{Interpretation}
+The results support the value of frequency-shared reduced bases and residual-checked mixed precision on this structured chain. The automatic policy uses a condition surrogate and retains higher-precision residual checks and FP64 fallback. Its conditional error indicator is not an interval certificate over a continuous frequency interval. These experiments therefore support approximate response reuse and solver efficiency, not a certified maximum gain.
+
+\section{Reproducibility}
+Run \texttt{python src/repeat\_timing\_benchmark\_matched.py} with \texttt{OPENBLAS\_NUM\_THREADS=1} and \texttt{OMP\_NUM\_THREADS=1}, then \texttt{python experiments/plot\_timing.py}. The complete CSVs, JSON summaries, high-precision references and original figures are stored in \texttt{results/n5000/}.
+
+\end{document}

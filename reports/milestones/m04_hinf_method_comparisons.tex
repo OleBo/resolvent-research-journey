@@ -1,0 +1,58 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm]{geometry}
+\usepackage{fontspec}
+\setmainfont{Latin Modern Roman}
+\usepackage{amsmath,amssymb,mathtools,bm}
+\usepackage{booktabs,tabularx,array,longtable}
+\usepackage{graphicx,float}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{microtype}
+\emergencystretch=2em
+\usepackage{enumitem}
+\setlist{nosep}
+\hypersetup{colorlinks=true,linkcolor=blue!45!black,urlcolor=blue!45!black,citecolor=blue!45!black}
+\graphicspath{{figures/}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Hinf}{H_{\infty}}
+\newcommand{\norm}[1]{\left\lVert #1\right\rVert}
+\newcommand{\sigmin}{\sigma_{\min}}
+\newcommand{\sigmax}{\sigma_{\max}}
+\title{Milestone 04 — Comparison with Global H-infinity and Rational-Krylov Methods}
+\author{Olaf Bochmann\\\small Reproducible research journey on resolvent computation}
+\date{10–11 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+This report compares approximate rational-Krylov peak prediction, a floating-point structured-pencil-style threshold scan, a dense Hamiltonian diagnostic, and verified continuous-band interval enclosures on a synthetic chain with an exact norm. It preserves negative results and carefully limits claims about comparator fidelity.
+\end{abstract}
+\tableofcontents\vspace{1em}
+
+\section{Benchmark family}
+The comparison uses a synthetic upper block-bidiagonal oscillatory chain. The exact global gain is $\|H\|_{\Hinf}=0.5$. The methods are not interchangeable: a rational-Krylov peak predictor estimates a peak; an interval method encloses all frequencies in a chosen band (plus an optional tail); a structured-pencil method tests a norm threshold using eigenvalue-exclusion machinery.
+
+\section{Coarse continuous-band results}
+\begin{table}[H]\centering\small
+\caption{Verified enclosure at a 10\% relative width target.}\begin{tabular}{rrrr}
+\toprule State dimension & Time [s] & Relative enclosure width & Global with tail\\\midrule
+8 & 1.024 & 8.44\% & yes\\
+16 & 3.038 & 9.20\% & yes\\
+32 & 9.570 & 8.78\% & yes\\
+64 & not completed & -- & unresolved\\
+\bottomrule\end{tabular}\end{table}
+At the stricter 0.1\% target, dimensions 8 and 16 completed in 12.24 s and 23.35 s, respectively. Dimension 32 did not complete within the recorded run budget. The tail bound did not close the global result for these strict runs.
+
+\section{Approximation and diagnostic comparators}
+The rational-Krylov implementation closely matched the known norm through 512 states, but at 1,024 states its relative gain error rose to approximately 0.985 with an ill-conditioned compact projection solve. A floating-point SMV-style threshold translation resolved the displayed brackets through 128 states but was unresolved at 256. The translation is not the published Schwerdtner--Mengi--Voigt verified eigenvalue-exclusion algorithm. It must not be presented as a faithful reproduction or as a rigorous certificate. The dense Hamiltonian implementation is a small-scale diagnostic.
+
+\begin{figure}[H]\centering\includegraphics[width=.92\textwidth]{m04_runtime.png}\caption{Recorded runtime comparisons. Methods use different output/certification tasks and tolerances; the figure is descriptive.}\end{figure}
+\begin{figure}[H]\centering\includegraphics[width=.92\textwidth]{m04_accuracy.png}\caption{Approximation errors and verified enclosure widths are different metrics.}\end{figure}
+
+\section{Conclusion}
+The comparison demonstrates the cost of rigorous continuous-band enclosures and the numerical weaknesses of the transparent comparator implementations. It does not establish computational superiority of the proposed interval method. The official HINORM/LINORM or LINORM\_SUBSP packages were not run in the recorded environment; a faithful validated head-to-head remains future work.
+
+\section{Reproducibility}
+The source, tests, raw JSON results, plots and LaTeX comparison report are retained in this milestone package. Run \texttt{pytest -q} and \texttt{python make\_plots.py} to reproduce the five-method figures from the recorded benchmark JSON. The more expensive rerun scripts are separately available under \texttt{experiments/}.
+
+\end{document}

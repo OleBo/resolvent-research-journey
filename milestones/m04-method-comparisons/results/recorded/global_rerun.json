@@ -1,0 +1,115 @@
+[
+  {
+    "N": 4,
+    "n": 8,
+    "dense": {
+      "elapsed": 0.0025195550001626543,
+      "lower": 0.49984375,
+      "upper": 0.5001953124999999,
+      "tests": 9,
+      "rel_width_to_exact": 0.0007031249999999156
+    },
+    "smv": {
+      "elapsed": 0.17152112299982036,
+      "lower": 0.49984375,
+      "upper": 0.5001953124999999,
+      "tests": 11,
+      "converged": true,
+      "reason": "threshold bisection reached requested bracket width",
+      "rel_width_to_exact": 0.0007031249999999156
+    }
+  },
+  {
+    "N": 8,
+    "n": 16,
+    "dense": {
+      "elapsed": 0.0025692789999993693,
+      "lower": 0.49984375,
+      "upper": 0.5001953124999999,
+      "tests": 9,
+      "rel_width_to_exact": 0.0007031249999999156
+    },
+    "smv": {
+      "elapsed": 0.28675081699975635,
+      "lower": 0.49984375,
+      "upper": 0.5001953124999999,
+      "tests": 11,
+      "converged": true,
+      "reason": "threshold bisection reached requested bracket width",
+      "rel_width_to_exact": 0.0007031249999999156
+    }
+  },
+  {
+    "N": 16,
+    "n": 32,
+    "dense": {
+      "elapsed": 0.006975961000080133,
+      "lower": 0.49984375,
+      "upper": 0.5001953124999999,
+      "tests": 9,
+      "rel_width_to_exact": 0.0007031249999999156
+    },
+    "smv": {
+      "elapsed": 0.6019831839998915,
+      "lower": 0.49984375,
+      "upper": 0.5001953124999999,
+      "tests": 11,
+      "converged": true,
+      "reason": "threshold bisection reached requested bracket width",
+      "rel_width_to_exact": 0.0007031249999999156
+    }
+  },
+  {
+    "N": 32,
+    "n": 64,
+    "dense": {
+      "elapsed": 0.05620639200014921,
+      "lower": 0.49984375,
+      "upper": 0.5001953124999999,
+      "tests": 9,
+      "rel_width_to_exact": 0.0007031249999999156
+    },
+    "smv": {
+      "elapsed": 1.3970268759999271,
+      "lower": 0.49984375,
+      "upper": 0.5001953124999999,
+      "tests": 11,
+      "converged": true,
+      "reason": "threshold bisection reached requested bracket width",
+      "rel_width_to_exact": 0.0007031249999999156
+    }
+  },
+  {
+    "N": 64,
+    "n": 128,
+    "dense": {
+      "elapsed": 0.26374302300018826,
+      "lower": 0.49984375,
+      "upper": 0.5001953124999999,
+      "tests": 9,
+      "rel_width_to_exact": 0.0007031249999999156
+    },
+    "smv": {
+      "elapsed": 6.492064729000049,
+      "lower": 0.49984375,
+      "upper": 0.5001953124999999,
+      "tests": 11,
+      "converged": true,
+      "reason": "threshold bisection reached requested bracket width",
+      "rel_width_to_exact": 0.0007031249999999156
+    }
+  },
+  {
+    "N": 128,
+    "n": 256,
+    "smv": {
+      "elapsed": 14.99111632100039,
+      "lower": 0.4,
+      "upper": 0.58,
+      "tests": 2,
+      "converged": false,
+      "reason": "initial threshold bracket was not validated; bisection not started",
+      "rel_width_to_exact": 0.3599999999999999
+    }
+  }
+]

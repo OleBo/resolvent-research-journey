@@ -1,0 +1,7 @@
+# Environment limitation — native ANDES run
+
+The container used to prepare this handoff uses Python 3.13.5, NumPy 2.3.5, SciPy 1.17.0, mpmath 1.3.0 and pytest 9.0.2, but does not have the `andes` Python package installed. A normal editable install was attempted; pip could not reach its package index to install isolated build requirements. The local project itself was installed with `--no-build-isolation --no-deps`, but that does not install ANDES. Therefore no native ANDES case was solved, no native `dae.fx/fy/gx/gy/Tf` data were extracted, and no claim is made that the default dynamic workbook was successfully loaded or initialized in this runtime.
+
+The native extraction scripts have been written against the official ANDES DAE interface and tested at the matrix/interface level with deterministic test doubles. The end-to-end hybrid script was also run successfully on two synthetic fixtures, including one singular-mass index-1 descriptor system. Those smoke results only validate the local integration of the predictor, loader, and full-order interval verifier; they are not power-system results.
+
+To finish the native milestone, run `scripts/probe_case.py`, `scripts/export_case.py`, then `scripts/run_hybrid.py` in an environment with ANDES installed and the upstream dynamic case available. Preserve the resulting `metadata.json`, matrix hashes, logs, and JSON certificate. If the case contains no synchronous generator models, stop and select a genuinely dynamic IEEE39 case rather than silently using the power-flow-only workbook.

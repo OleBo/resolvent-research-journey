@@ -1,0 +1,15 @@
+{
+  "model": {
+    "n": 120,
+    "channels": 3,
+    "nnz_A": 357,
+    "seed": 20261209
+  },
+  "frequencies": 7,
+  "basis_dimension": 36,
+  "max_matrix_free_left_residual": 1.420231979705833e-12,
+  "max_matrix_free_right_residual": 1.6029419371740241e-12,
+  "max_rom_relative_gain_difference": 1.3833592350184153e-16,
+  "max_goal_oriented_correction_indicator": 3.142747307110992e-12,
+  "interpretation": "All residuals and corrections in this quick experiment are floating-point diagnostics. No verified inverse norm or interval arithmetic is used; none of these quantities is a certificate."
+}

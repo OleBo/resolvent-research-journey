@@ -1,0 +1,202 @@
+{
+  "description": "Matched-workload comparison: direct FP64 evaluates the unique union of requested train and validation frequencies once; adaptive methods run training plus validation refinement. All shifted solves use target_rtol=1e-11.",
+  "model": {
+    "n": 5000,
+    "channels": 3,
+    "nnz_A": 9999,
+    "damping": 4.0,
+    "coupling": 3.0,
+    "separation": 30,
+    "training_frequencies": [
+      0.0,
+      0.5,
+      1.0,
+      2.0,
+      4.0
+    ],
+    "validation_frequencies": [
+      0.0,
+      0.2,
+      0.4,
+      0.6000000000000001,
+      0.8,
+      1.0,
+      1.2000000000000002,
+      1.4000000000000001,
+      1.6,
+      1.8,
+      2.0,
+      2.2,
+      2.4000000000000004,
+      2.6,
+      2.8000000000000003,
+      3.0,
+      3.2,
+      3.4000000000000004,
+      3.6,
+      3.8000000000000003,
+      4.0
+    ],
+    "unique_union_frequencies": [
+      0.0,
+      0.2,
+      0.4,
+      0.5,
+      0.6000000000000001,
+      0.8,
+      1.0,
+      1.2000000000000002,
+      1.4000000000000001,
+      1.6,
+      1.8,
+      2.0,
+      2.2,
+      2.4000000000000004,
+      2.6,
+      2.8000000000000003,
+      3.0,
+      3.2,
+      3.4000000000000004,
+      3.6,
+      3.8000000000000003,
+      4.0
+    ],
+    "union_count": 22,
+    "gain_tolerance": 1e-06,
+    "linear_solve_target_rtol": 1e-11
+  },
+  "repetitions": 5,
+  "environment": {
+    "python_version": "3.13.5",
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "cpu_count_visible": 3,
+    "numpy_version": "2.3.5",
+    "scipy_version": "1.17.0",
+    "openblas_num_threads_env": "1",
+    "omp_num_threads_env": "1"
+  },
+  "raw_times": {
+    "direct_fp64_union": [
+      1.1486220070000854,
+      1.1874639239999851,
+      1.1461146709998502,
+      1.1906706009999652,
+      1.2077478589999373
+    ],
+    "adaptive_fp64": [
+      {
+        "train_plus_validation_seconds": 0.8801575510001385,
+        "reuse_seconds": 0.019239819999938845
+      },
+      {
+        "train_plus_validation_seconds": 0.8562535949999983,
+        "reuse_seconds": 0.019168423999872175
+      },
+      {
+        "train_plus_validation_seconds": 0.853939728000114,
+        "reuse_seconds": 0.021815593000155786
+      },
+      {
+        "train_plus_validation_seconds": 0.8661833319999914,
+        "reuse_seconds": 0.01948772800005827
+      },
+      {
+        "train_plus_validation_seconds": 0.8099265729999843,
+        "reuse_seconds": 0.019033821999983047
+      }
+    ],
+    "adaptive_auto_precision": [
+      {
+        "train_plus_validation_seconds": 0.6399608320000425,
+        "reuse_seconds": 0.01964984000005643
+      },
+      {
+        "train_plus_validation_seconds": 0.6327067580000403,
+        "reuse_seconds": 0.01905488200009131
+      },
+      {
+        "train_plus_validation_seconds": 0.6784878680000475,
+        "reuse_seconds": 0.018756749999965905
+      },
+      {
+        "train_plus_validation_seconds": 0.6321634050000284,
+        "reuse_seconds": 0.021123465000073338
+      },
+      {
+        "train_plus_validation_seconds": 0.6363805359999333,
+        "reuse_seconds": 0.018955572000095344
+      }
+    ]
+  },
+  "median_seconds": {
+    "direct_fp64_union": 1.1874639239999851,
+    "adaptive_fp64_train_plus_validation": 0.8562535949999983,
+    "adaptive_auto_precision_train_plus_validation": 0.6363805359999333,
+    "adaptive_fp64_reuse": 0.019239819999938845,
+    "adaptive_auto_precision_reuse": 0.01905488200009131
+  },
+  "counts": {
+    "direct_fp64_union": {
+      "frequencies": 22,
+      "high_precision_matvecs": 4040,
+      "all_union_gains": {
+        "0.0": 0.1925,
+        "0.2": 0.19200812906904968,
+        "0.4": 0.19054712679196625,
+        "0.5": 0.18946553604577385,
+        "0.6000000000000001": 0.18815975304097016,
+        "0.8": 0.18491384628344432,
+        "1.0": 0.18089765597629026,
+        "1.2000000000000002": 0.1762141559347278,
+        "1.4000000000000001": 0.17097498181756832,
+        "1.6": 0.16529459252700388,
+        "1.8": 0.15928512949340126,
+        "2.0": 0.15305227865013968,
+        "2.2": 0.14669226660448398,
+        "2.4000000000000004": 0.140289974812429,
+        "2.6": 0.13391804963124745,
+        "2.8000000000000003": 0.12763682533665127,
+        "3.0": 0.12149485585818026,
+        "3.2": 0.11552985880211404,
+        "3.4000000000000004": 0.10976990112146433,
+        "3.6": 0.10423468989650801,
+        "3.8000000000000003": 0.09893686701466069,
+        "4.0": 0.093883238653127
+      }
+    },
+    "adaptive_fp64": {
+      "basis_dimension": 42,
+      "basis_matvecs": 42,
+      "low_precision_matvecs": 0,
+      "high_precision_matvecs": 2666,
+      "training_converged": true,
+      "validation_converged": true,
+      "reuse_converged": true,
+      "max_relative_gain_difference_vs_direct_fp64": 2.2608016924099664e-10,
+      "max_relative_bound_on_reuse": 4.131131026427326e-07,
+      "precision_methods": [
+        "fp64"
+      ]
+    },
+    "adaptive_auto_precision": {
+      "basis_dimension": 42,
+      "basis_matvecs": 42,
+      "low_precision_matvecs": 2749,
+      "high_precision_matvecs": 186,
+      "training_converged": true,
+      "validation_converged": true,
+      "reuse_converged": true,
+      "max_relative_gain_difference_vs_direct_fp64": 2.2608016924099664e-10,
+      "max_relative_bound_on_reuse": 4.131132447327416e-07,
+      "precision_methods": [
+        "mixed_ir"
+      ]
+    }
+  },
+  "notes": [
+    "Wall times are five local single-process repetitions; BLAS/OpenMP thread counts are recorded in the environment object. They are descriptive and not portable.",
+    "Direct FP64 solves the union of requested frequencies once; adaptive runs training and then validation refinement, so this is a matched output-workload comparison, not identical algorithmic work.",
+    "The automatic precision mode chooses complex64 iterative refinement only when its condition surrogate passes a heuristic threshold; true complex128 residual checks and FP64 fallback remain active.",
+    "Low-precision and high-precision sparse products are reported separately and must not be added as equal-cost operations."
+  ]
+}

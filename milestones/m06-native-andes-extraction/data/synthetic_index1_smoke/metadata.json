@@ -1,0 +1,11 @@
+{
+  "schema_version": "1.0",
+  "dataset": "synthetic index-1 descriptor smoke test only",
+  "warning": "Not an ANDES case and not a power-system result.",
+  "dimensions": {
+    "descriptor_order": 2,
+    "rank_E_by_exact_nonzero_Tf_count": 1,
+    "n_inputs": 1,
+    "n_outputs": 1
+  }
+}

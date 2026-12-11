@@ -1,0 +1,37 @@
+Validation test matrix — 11 December 2026
+========================================
+
+Environment
+-----------
+Python 3.13.5
+NumPy 2.3.5
+SciPy 1.17.0
+OPENBLAS_NUM_THREADS=1
+OMP_NUM_THREADS=1
+
+New hybrid/IEEE39 project tests
+-------------------------------
+Command:
+  cd hybrid_rk_verifier_ieee39
+  PYTHONPATH=src:benchmarks OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 pytest -q tests
+Result:
+  5 passed in 1.32 s
+
+Original research-archive main tests, run against the patched project src
+-------------------------------------------------------------------------
+Command:
+  cd hybrid_research/resolvent_research_archive_v0.4.0
+  PYTHONPATH=/mnt/data/hybrid_rk_verifier_ieee39/src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 pytest -q tests
+Result:
+  32 passed in 1.30 s
+
+Original comparison-method tests
+--------------------------------
+Command:
+  cd hybrid_research/resolvent_research_archive_v0.4.0/comparisons/hinf_benchmark
+  PYTHONPATH=/mnt/data/hybrid_rk_verifier_ieee39/src:src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 pytest -q tests/test_benchmark_methods.py
+Result:
+  5 passed in 1.51 s
+
+Suites are run separately because overlapping top-level module names can
+otherwise cause Python's module cache to reuse a module from the wrong path.

@@ -1,0 +1,71 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm]{geometry}
+\usepackage{fontspec}
+\setmainfont{Latin Modern Roman}
+\usepackage{amsmath,amssymb,mathtools,bm}
+\usepackage{booktabs,tabularx,array,longtable}
+\usepackage{graphicx,float}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{microtype}
+\emergencystretch=2em
+\usepackage{enumitem}
+\setlist{nosep}
+\hypersetup{colorlinks=true,linkcolor=blue!45!black,urlcolor=blue!45!black,citecolor=blue!45!black}
+\graphicspath{{figures/}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Hinf}{H_{\infty}}
+\newcommand{\norm}[1]{\left\lVert #1\right\rVert}
+\newcommand{\sigmin}{\sigma_{\min}}
+\newcommand{\sigmax}{\sigma_{\max}}
+\title{Milestone 06 — Native ANDES DAE Extraction Harness}
+\author{Olaf Bochmann\\\small Reproducible research journey on resolvent computation}
+\date{11 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+This milestone packages a native ANDES DAE extraction harness. Its descriptor assembly and hybrid-verifier integration are tested against fake-ANDES interfaces and synthetic standard/index-1 fixtures. The actual native IEEE39 case was not executed in the available environment; this report makes that boundary explicit.
+\end{abstract}
+\tableofcontents\vspace{1em}
+
+\section{Purpose}
+This milestone prepares a native ANDES export from the initialized DAE Jacobian blocks $f_x,f_y,g_x,g_y$ and the differential time-constant matrix $T_f$. The intended linear descriptor representation is
+\[
+E=\begin{pmatrix}T_f&0\\0&0\end{pmatrix},\qquad
+A=\begin{pmatrix}f_x&f_y\\g_x&g_y\end{pmatrix},\qquad
+E\dot z=Az+Bu.
+\]
+The exporter requires a converged power flow, a passing ANDES TDS initialization residual test, and refreshes the full $\texttt{system.exist.pflow\_tds}$ Jacobian set so static network/load contributions are included.
+
+\section{Synthetic integration tests}
+Two independent synthetic bundles are included: a standard state-space fixture and a singular-$E$, index-1 descriptor fixture. Fresh reruns of the hybrid and uniform full-order verifiers certified their target bands. The test suite also validates matrix assembly, checksum checks, fake-ANDES extraction control flow, sparse triplet conversion, and Schur-transfer equivalence.
+
+\begin{table}[H]\centering\small
+\caption{Synthetic integration smoke tests. These are not IEEE39 data.}\begin{tabular}{lcc}
+\toprule Fixture & Hybrid verifier & Uniform verifier\\\midrule
+Standard synthetic system & certified & certified\\
+Index-1 singular-$E$ fixture & certified & certified\\
+\bottomrule\end{tabular}\end{table}
+
+\begin{figure}[H]\centering\includegraphics[width=.9\textwidth]{m06_synthetic_smoke.png}\caption{Final interval cell counts for synthetic standard and index-1 integration fixtures.}\end{figure}
+
+\section{Native run status}
+ANDES was not installed in the build environment and the package index could not be reached. The native case preflight, power-flow solve, TDS initialization, Jacobian export and native IEEE39 interval certificate have not been executed. The synthetic outputs are test fixtures and must not be described as a power-system result.
+
+\section{Reproducibility}
+Run the following commands against the two supplied synthetic fixtures:
+\begin{verbatim}
+pytest -q
+python scripts/run_hybrid.py --data data/synthetic_smoke \
+  --band 0.2 0.3 --output results/synthetic_smoke_hybrid.json
+python scripts/run_hybrid.py --data data/synthetic_index1_smoke \
+  --band 0.2 0.3 --output results/synthetic_index1_smoke_hybrid.json
+python experiments/summarise_synthetic_smokes.py
+\end{verbatim}
+A machine with ANDES installed can additionally run the documented probe and export commands with an appropriate dynamic IEEE39 case.
+
+\section{Next scientific gate}
+The native case must first establish a valid operating point and descriptor export. Then test full-versus-Schur transfer agreement, verified pencil regularity and a local interval certificate. Only after these steps should the physical model be used for a wider-band certificate or any global $\Hinf$ claim.
+
+\end{document}

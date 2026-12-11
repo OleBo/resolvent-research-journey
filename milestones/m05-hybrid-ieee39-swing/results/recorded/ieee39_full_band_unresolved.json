@@ -1,0 +1,119 @@
+{
+  "experiment": "IEEE39-based reduced classical swing-network DAE, wider-band interval verification pilot",
+  "band_rad_s": [
+    4.0,
+    10.0
+  ],
+  "run_1": {
+    "initial_uniform_cells": 8,
+    "extra_breakpoints": [
+      6.5838228904942975,
+      6.733822890494298,
+      7.631861695558913,
+      7.7051889190051055
+    ],
+    "max_cells": 14,
+    "max_depth": 0,
+    "precision_digits": 40,
+    "runtime_seconds": 10.430720429000075,
+    "coverage_ok": true,
+    "certified": false,
+    "target_met": false,
+    "initial_cell_count": 12,
+    "evaluations": 12,
+    "subdivisions": 0,
+    "gain_lower": "0.002783970764364916655112217413288830633255",
+    "gain_upper": null,
+    "unresolved_cells": [
+      {
+        "left": 5.5,
+        "right": 6.25,
+        "message": "The interval lower bound is nonpositive; subdivide."
+      },
+      {
+        "left": 6.25,
+        "right": 6.5838228904942975,
+        "message": "The interval lower bound is nonpositive; subdivide."
+      },
+      {
+        "left": 7.75,
+        "right": 8.5,
+        "message": "The interval lower bound is nonpositive; subdivide."
+      }
+    ]
+  },
+  "run_2": {
+    "initial_uniform_cells": 20,
+    "extra_breakpoints": [
+      6.6402932416584255,
+      6.677352608904919,
+      7.638525314606784,
+      7.698525314606784
+    ],
+    "max_cells": 30,
+    "max_depth": 0,
+    "precision_digits": 40,
+    "runtime_seconds": 20.820767724000007,
+    "coverage_ok": true,
+    "certified": false,
+    "target_met": false,
+    "initial_cell_count": 24,
+    "evaluations": 24,
+    "subdivisions": 0,
+    "gain_lower": "0.002783970764363926214347070550610454784233",
+    "gain_upper": null,
+    "cells_with_nonpositive_interval_beta": [
+      [
+        5.5,
+        5.8
+      ],
+      [
+        6.1,
+        6.4
+      ],
+      [
+        6.699999999999999,
+        7.0
+      ]
+    ],
+    "cells_with_valid_but_loose_upper_bounds": [
+      {
+        "left": 5.2,
+        "right": 5.5,
+        "upper": "0.01170999470259803976572261524164634776054"
+      },
+      {
+        "left": 5.8,
+        "right": 6.1,
+        "upper": "0.3675196510005474545110583553622199849157"
+      },
+      {
+        "left": 6.4,
+        "right": 6.6402932416584255,
+        "upper": "1.758274032885583696100000000000000000000"
+      },
+      {
+        "left": 7.3,
+        "right": 7.6,
+        "upper": "0.02389366756158165809039485421754992150574"
+      },
+      {
+        "left": 7.698525314606784,
+        "right": 7.9,
+        "upper": "0.01333726611147425463281573769987232294832"
+      },
+      {
+        "left": 7.9,
+        "right": 8.2,
+        "upper": "47.05193778849412824829111449817188344202"
+      }
+    ]
+  },
+  "stress_attempt": {
+    "max_cells": 32,
+    "max_depth": 8,
+    "wall_clock_limit_seconds": 240,
+    "outcome": "No completed result was returned within the 240-second command limit; this is a runtime limitation, not a proof of failure."
+  },
+  "interpretation": "Both pilots preserve complete interval coverage but withhold certification. The unresolved frequency cells and conservative upper bounds are not filled using reduced-model data."
+}

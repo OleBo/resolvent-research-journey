@@ -1,0 +1,100 @@
+[
+  {
+    "N": 4,
+    "n": 8,
+    "max_basis": 8,
+    "repeats": 3,
+    "median_seconds": 0.12384851199999503,
+    "times": [
+      0.12191677199999162,
+      0.15919340799999304,
+      0.12384851199999503
+    ],
+    "basis": 8,
+    "gain": 0.5000000000000004,
+    "relative_error": 8.881784197001252e-16,
+    "factorizations": 4,
+    "shift_solves": 5
+  },
+  {
+    "N": 8,
+    "n": 16,
+    "max_basis": 16,
+    "repeats": 3,
+    "median_seconds": 0.2769287630000008,
+    "times": [
+      0.2769287630000008,
+      0.29807224699999324,
+      0.27118138500000555
+    ],
+    "basis": 16,
+    "gain": 0.5000000000000002,
+    "relative_error": 4.440892098500626e-16,
+    "factorizations": 8,
+    "shift_solves": 9
+  },
+  {
+    "N": 16,
+    "n": 32,
+    "max_basis": 22,
+    "repeats": 3,
+    "median_seconds": 0.4053628159999789,
+    "times": [
+      0.4357177249999893,
+      0.3842990269999973,
+      0.4053628159999789
+    ],
+    "basis": 22,
+    "gain": 0.4999968655889529,
+    "relative_error": 6.268822094201987e-06,
+    "factorizations": 11,
+    "shift_solves": 12
+  },
+  {
+    "N": 32,
+    "n": 64,
+    "max_basis": 32,
+    "repeats": 3,
+    "median_seconds": 0.7723728739999842,
+    "times": [
+      0.7021458660000235,
+      0.8381479720000016,
+      0.7723728739999842
+    ],
+    "basis": 32,
+    "gain": 0.49999903458067524,
+    "relative_error": 1.9308386495220375e-06,
+    "factorizations": 16,
+    "shift_solves": 17
+  },
+  {
+    "N": 64,
+    "n": 128,
+    "max_basis": 44,
+    "repeats": 1,
+    "median_seconds": 1.3882922889999918,
+    "times": [
+      1.3882922889999918
+    ],
+    "basis": 44,
+    "gain": 0.4999992513240025,
+    "relative_error": 1.497351994950158e-06,
+    "factorizations": 22,
+    "shift_solves": 23
+  },
+  {
+    "N": 128,
+    "n": 256,
+    "max_basis": 66,
+    "repeats": 1,
+    "median_seconds": 2.6199716309999985,
+    "times": [
+      2.6199716309999985
+    ],
+    "basis": 66,
+    "gain": 0.49999804065323916,
+    "relative_error": 3.918693521676175e-06,
+    "factorizations": 33,
+    "shift_solves": 34
+  }
+]

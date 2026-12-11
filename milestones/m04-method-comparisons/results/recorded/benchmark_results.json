@@ -1,0 +1,316 @@
+{
+  "title": "Comparison of verified continuous-band resolvent gain enclosure, global H-infinity threshold diagnostics, and adaptive tangential rational Krylov",
+  "date": "2026-12-10",
+  "benchmark": {
+    "family": "Sparse oscillatory directed chain with 2x2 rotational diagonal blocks",
+    "state_dimension": "n = 2N, where N is the number of blocks",
+    "operator": "A = I_N kron (-d I_2 + omega_0 J) + k S kron I_2; E = I; J=[[0,-1],[1,0]]; S is the first superdiagonal shift",
+    "inputs_outputs": "Two inputs injected at the last block and two outputs observed at the first block; B and C scaled by 1",
+    "parameters": {
+      "damping": 1.0,
+      "omega0": 1.2,
+      "coupling_rule": "k_N = 0.5**(1/(N-1))",
+      "D": 0.0,
+      "frequency_band": [
+        -4.0,
+        4.0
+      ]
+    },
+    "exact_transfer_gain": "sigma_max(H(i omega)) = k^(N-1) / (1 + (|omega|-1.2)^2)^(N/2)",
+    "exact_global_Hinf": 0.5,
+    "sparsity": "nnz(A)=6N-2"
+  },
+  "environment": {
+    "platform": "Linux KVM guest, AMD EPYC 9V74 host processor",
+    "container_cpu_allocation": 3,
+    "python": "3.13.5",
+    "numpy": "2.3.5",
+    "scipy": "1.17.0",
+    "thread_settings_for_fresh_reruns": "OPENBLAS_NUM_THREADS=1, OMP_NUM_THREADS=1"
+  },
+  "methods": {
+    "dsz_rational_krylov": "Transparent Python reimplementation of the residual-driven adaptive tangential rational Krylov strategy in Druskin, Simoncini and Zaslavsky (2014), Algorithm 1. It samples the convex-hull boundary and uses the compact residual formula. It is not the authors' software. Final basis orders were selected in a post-hoc sweep using the known exact H-infinity value; the sweep time is excluded. Thus reported timings are not fully autonomous end-to-end stopping times.",
+    "smv_style_threshold": "Experimental Python translation of the structured even-pencil K-transform and interval scan from Schwerdtner, Mengi and Voigt (2020). It uses floating-point Arnoldi eigenvalue approximations and heuristic exclusion radii, not verified eigenvalue-inclusion bounds. It is not a formal reproduction and its brackets are not rigorous certificates.",
+    "dense_hamiltonian": "Dense floating-point Hamiltonian threshold bisection. Included only as a small/medium diagnostic baseline; not interval-certified and not a scalable sparse method.",
+    "verified_band": "Goal-oriented primal/dual residual estimator and adaptive continuous finite-band enclosure using verified lower bounds for shifted smallest singular values and directed-rounded Decimal intervals. Coarse runs target 10% relative enclosure width. Strict runs target 0.1%. Global H-infinity enclosure also uses the explicit outward-rounded high-frequency tail bound arising from vanishing transfer moments."
+  },
+  "results": {
+    "rational_krylov": [
+      {
+        "n": 8,
+        "blocks": 4,
+        "basis": 8,
+        "factorizations": 4,
+        "rhs_solves": 5,
+        "seconds": 0.0976576930002011,
+        "repeats": 3,
+        "relative_gain_error": 8.881784197001252e-16
+      },
+      {
+        "n": 16,
+        "blocks": 8,
+        "basis": 16,
+        "factorizations": 8,
+        "rhs_solves": 9,
+        "seconds": 0.23776289599982192,
+        "repeats": 3,
+        "relative_gain_error": 4.440892098500626e-16
+      },
+      {
+        "n": 32,
+        "blocks": 16,
+        "basis": 22,
+        "factorizations": 11,
+        "rhs_solves": 12,
+        "seconds": 0.35906994700008,
+        "repeats": 3,
+        "relative_gain_error": 6.268822094201987e-06
+      },
+      {
+        "n": 64,
+        "blocks": 32,
+        "basis": 32,
+        "factorizations": 16,
+        "rhs_solves": 17,
+        "seconds": 0.603896265000003,
+        "repeats": 3,
+        "relative_gain_error": 1.9308386495220375e-06
+      },
+      {
+        "n": 128,
+        "blocks": 64,
+        "basis": 44,
+        "factorizations": 22,
+        "rhs_solves": 23,
+        "seconds": 1.1257224010000755,
+        "repeats": 1,
+        "relative_gain_error": 1.497351994950158e-06
+      },
+      {
+        "n": 256,
+        "blocks": 128,
+        "basis": 66,
+        "factorizations": 33,
+        "rhs_solves": 34,
+        "seconds": 2.3913754329996664,
+        "repeats": 1,
+        "relative_gain_error": 3.918693521676175e-06
+      },
+      {
+        "n": 512,
+        "blocks": 256,
+        "basis": 100,
+        "factorizations": 50,
+        "rhs_solves": 51,
+        "seconds": 3.3734017689998836,
+        "repeats": 1,
+        "relative_gain_error": 4.2117206457970013e-05
+      },
+      {
+        "n": 1024,
+        "blocks": 512,
+        "basis": 104,
+        "factorizations": 53,
+        "rhs_solves": 54,
+        "seconds": 4.567803359000209,
+        "repeats": 1,
+        "relative_gain_error": 0.9846947324032632,
+        "status": "failed_accuracy_due_to_ill_conditioned_compact_projection_R; warnings reported reciprocal condition estimates down to approximately 2e-18"
+      }
+    ],
+    "smv_style_threshold": [
+      {
+        "n": 8,
+        "seconds": 0.17152112299982036,
+        "tests": 11,
+        "lower": 0.49984375,
+        "upper": 0.5001953125,
+        "relative_bracket_width_to_exact": 0.000703125,
+        "resolved": true
+      },
+      {
+        "n": 16,
+        "seconds": 0.28675081699975635,
+        "tests": 11,
+        "lower": 0.49984375,
+        "upper": 0.5001953125,
+        "relative_bracket_width_to_exact": 0.000703125,
+        "resolved": true
+      },
+      {
+        "n": 32,
+        "seconds": 0.6019831839998915,
+        "tests": 11,
+        "lower": 0.49984375,
+        "upper": 0.5001953125,
+        "relative_bracket_width_to_exact": 0.000703125,
+        "resolved": true
+      },
+      {
+        "n": 64,
+        "seconds": 1.3970268759999271,
+        "tests": 11,
+        "lower": 0.49984375,
+        "upper": 0.5001953125,
+        "relative_bracket_width_to_exact": 0.000703125,
+        "resolved": true
+      },
+      {
+        "n": 128,
+        "seconds": 6.492064729000049,
+        "tests": 11,
+        "lower": 0.49984375,
+        "upper": 0.5001953125,
+        "relative_bracket_width_to_exact": 0.000703125,
+        "resolved": true
+      },
+      {
+        "n": 256,
+        "seconds": 14.99111632100039,
+        "tests": 2,
+        "lower": 0.4,
+        "upper": 0.58,
+        "relative_bracket_width_to_exact": 0.36,
+        "resolved": false,
+        "status": "initial threshold bracket unresolved after shift-invert Arnoldi did not validate both endpoints"
+      }
+    ],
+    "dense_hamiltonian": [
+      {
+        "n": 8,
+        "seconds": 0.0025195550001626543,
+        "tests": 9,
+        "lower": 0.49984375,
+        "upper": 0.5001953125,
+        "relative_bracket_width_to_exact": 0.000703125
+      },
+      {
+        "n": 16,
+        "seconds": 0.0025692789999993693,
+        "tests": 9,
+        "lower": 0.49984375,
+        "upper": 0.5001953125,
+        "relative_bracket_width_to_exact": 0.000703125
+      },
+      {
+        "n": 32,
+        "seconds": 0.006975961000080133,
+        "tests": 9,
+        "lower": 0.49984375,
+        "upper": 0.5001953125,
+        "relative_bracket_width_to_exact": 0.000703125
+      },
+      {
+        "n": 64,
+        "seconds": 0.05620639200014921,
+        "tests": 9,
+        "lower": 0.49984375,
+        "upper": 0.5001953125,
+        "relative_bracket_width_to_exact": 0.000703125
+      },
+      {
+        "n": 128,
+        "seconds": 0.26374302300018826,
+        "tests": 9,
+        "lower": 0.49984375,
+        "upper": 0.5001953125,
+        "relative_bracket_width_to_exact": 0.000703125
+      }
+    ],
+    "verified_band_coarse": [
+      {
+        "n": 8,
+        "seconds": 1.0242413129999477,
+        "cells": 50,
+        "evaluations": 92,
+        "relative_enclosure_width_to_exact": 0.0844190479564596,
+        "gain_lower": 0.4999902345180493,
+        "gain_upper": 0.5421997584962791,
+        "target_relative_width": 0.1,
+        "certified_finite_band": true,
+        "certified_global_with_tail": true,
+        "tail_upper_interval_endpoint": "[0.1242339093644658960284438243138215214887490840166257063668117429883922497791097806279, 0.1242339093644658960284438243138215214887490840166257063668117429883922497791097806279]",
+        "tail_below_band_lower": true
+      },
+      {
+        "n": 16,
+        "seconds": 3.037711832000241,
+        "cells": 76,
+        "evaluations": 144,
+        "relative_enclosure_width_to_exact": 0.09196690788827766,
+        "gain_lower": 0.4999560571013811,
+        "gain_upper": 0.54593951104552,
+        "target_relative_width": 0.1,
+        "certified_finite_band": true,
+        "certified_global_with_tail": true,
+        "tail_upper_interval_endpoint": "[0.02220211337882114038178698673712483626237654741881750228804347520018005915052381635922, 0.02220211337882114038178698673712483626237654741881750228804347520018005915052381635922]",
+        "tail_below_band_lower": true
+      },
+      {
+        "n": 32,
+        "seconds": 9.569999944999836,
+        "cells": 116,
+        "evaluations": 224,
+        "relative_enclosure_width_to_exact": 0.08784555103460001,
+        "gain_lower": 0.4999975586004524,
+        "gain_upper": 0.5439203341177524,
+        "target_relative_width": 0.1,
+        "certified_finite_band": true,
+        "certified_global_with_tail": true,
+        "tail_upper_interval_endpoint": "[0.0006469857715092209297167158227452772991575016088088685923420609847131916076289652549083, 0.0006469857715092209297167158227452772991575016088088685923420609847131916076289652549083]",
+        "tail_below_band_lower": true
+      },
+      {
+        "n": 64,
+        "seconds": null,
+        "status": "not completed within the 300-second benchmark command budget on the repeat run; an earlier run recorded 25.9 s, so timing reproducibility at this size is unresolved",
+        "tail_upper_interval_endpoint": "[0.0000005263664426784559723245275642122487710822838545435357804117873962626382317275598648318, 0.0000005263664426784559723245275642122487710822838545435357804117873962626382317275598648318]",
+        "tail_below_band_lower": null,
+        "certified_global_with_tail": false
+      }
+    ],
+    "verified_band_strict": [
+      {
+        "n": 8,
+        "seconds": 12.236166079999748,
+        "cells": 482,
+        "relative_enclosure_width_to_exact": 0.0009909798484016852,
+        "target_relative_width": 0.001,
+        "certified_finite_band": true,
+        "certified_global_with_tail": false,
+        "tail_upper_interval_endpoint": "[0.1242339093644658960284438243138215214887490840166257063668117429883922497791097806279, 0.1242339093644658960284438243138215214887490840166257063668117429883922497791097806279]",
+        "tail_below_band_lower": null
+      },
+      {
+        "n": 16,
+        "seconds": 23.350612273000024,
+        "cells": 544,
+        "relative_enclosure_width_to_exact": 0.000986466538266173,
+        "target_relative_width": 0.001,
+        "certified_finite_band": true,
+        "certified_global_with_tail": false,
+        "tail_upper_interval_endpoint": "[0.02220211337882114038178698673712483626237654741881750228804347520018005915052381635922, 0.02220211337882114038178698673712483626237654741881750228804347520018005915052381635922]",
+        "tail_below_band_lower": null
+      },
+      {
+        "n": 32,
+        "seconds": null,
+        "status": "did not complete within approximately 216 additional seconds using max_cells=650; no certified result returned",
+        "tail_upper_interval_endpoint": "[0.0006469857715092209297167158227452772991575016088088685923420609847131916076289652549083, 0.0006469857715092209297167158227452772991575016088088685923420609847131916076289652549083]",
+        "tail_below_band_lower": null,
+        "certified_global_with_tail": false
+      }
+    ]
+  },
+  "important_caveats": [
+    "The benchmark family is an exactly solvable synthetic sparse chain, not a physical case study.",
+    "The rational Krylov final basis orders were selected post hoc using the analytic exact H-infinity value, and the order-selection sweep is excluded from reported execution time.",
+    "The adaptive rational Krylov method is a transparent Python reimplementation inspired by Druskin, Simoncini and Zaslavsky (2014), not the authors' reference implementation. The convex-hull boundary is sampled and only one principal tangential direction per selected shift is used with conjugate closure.",
+    "The SMV-style method is an experimental translation of the structured shift-invert/interval scan, but its eigenvalue exclusion radii are floating-point heuristics and are not verified inclusion bounds. It is not a certified implementation or exact reproduction of the published method.",
+    "Dense Hamiltonian bisection is a floating-point diagnostic and not a verified certificate.",
+    "Verified band runs use the exact structured Hermitian-part lower bound where recorded; interval target widths differ between coarse (10%) and strict (0.1%) runs and must not be conflated.",
+    "One repeat of the n=64 coarse interval run failed to complete within the 300-second command budget, despite an earlier 25.9-second result. The n=32 strict run did not complete within the stated budget. This timing variability is reported rather than hidden.",
+    "The benchmark does not include GPU execution or a realistic ILU/AMG preconditioner.",
+    "No official MATLAB HINORM implementation was executed in this environment; the published method is cited as related prior art, not claimed as a direct benchmark result."
+  ]
+}

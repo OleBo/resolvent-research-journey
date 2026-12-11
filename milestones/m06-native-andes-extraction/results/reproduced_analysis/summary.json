@@ -1,0 +1,6 @@
+{
+  "fixtures": 4,
+  "all_hybrid_certified": true,
+  "all_uniform_certified": true,
+  "warning": "Synthetic standard/index-1 fixtures only. ANDES was not installed; no native IEEE39 power-system DAE matrices were exported."
+}

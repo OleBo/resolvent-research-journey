@@ -1,0 +1,73 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm]{geometry}
+\usepackage{fontspec}
+\setmainfont{Latin Modern Roman}
+\usepackage{amsmath,amssymb,mathtools,bm}
+\usepackage{booktabs,tabularx,array,longtable}
+\usepackage{graphicx,float}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{microtype}
+\emergencystretch=2em
+\usepackage{enumitem}
+\setlist{nosep}
+\hypersetup{colorlinks=true,linkcolor=blue!45!black,urlcolor=blue!45!black,citecolor=blue!45!black}
+\graphicspath{{figures/}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Hinf}{H_{\infty}}
+\newcommand{\norm}[1]{\left\lVert #1\right\rVert}
+\newcommand{\sigmin}{\sigma_{\min}}
+\newcommand{\sigmax}{\sigma_{\max}}
+\title{Milestone 01 — Verified Shifted-Resolvent Lower Bounds}
+\author{Olaf Bochmann\\\small Reproducible research journey on resolvent computation}
+\date{9–10 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+This milestone develops outward-rounded lower bounds for the smallest singular value of shifted matrices, including approximate-inverse residual certificates, frequency-interval perturbation bounds, and a global Hermitian-part certificate. A 5,000-state sparse example and independent high-precision checks are reproduced.
+\end{abstract}
+\tableofcontents\vspace{1em}
+
+\section{Problem}
+For a descriptor shift $M(\omega)=i\omega E-A$, reliable resolvent analysis requires a lower bound on $\sigmin(M(\omega))$. The approximate-left-inverse route computes a candidate $X$ and outwardly bounds
+\[
+\eta\geq\norm{I-XM(\omega_0)}_2.
+\]
+If $\eta<1$, then
+\[
+\norm{M(\omega_0)^{-1}}_2\leq \frac{\norm{X}_2}{1-\eta},
+\qquad
+\sigmin(M(\omega_0))\geq\frac{1-\eta}{\norm{X}_2}.
+\]
+A separate perturbation estimate extends the bound from an anchor frequency across an interval. A structural alternative is coercivity of the Hermitian part.
+
+\section{5,000-state result}
+The deterministic sparse chain is $A=-4I+3S$ with $S$ the first-superdiagonal shift, $E=I$, dimension $n=5000$, and 9,999 nonzeros. For every real $\omega$,
+\[
+\operatorname{Herm}(i\omega I-A)=4I-\tfrac32(S+S^*)\succeq I,
+\]
+so the globally valid shifted-invertibility margin is $\beta=1$. The fresh 60-digit rerun verified a lower bound $0.99999999999999999999999999999999999999999999999999999999998$.
+
+The generic interval-extension experiment also verified six intervals centred at $-1,0,1,2,3,4$ with radius $0.5$; the smallest reported interval margin was approximately $0.5$.
+
+\section{Independent high-precision spot checks}
+A deterministic 90-digit \texttt{mpmath} check validated 60 anchor matrices and 12 frequency intervals. Five frequency points were tested in each interval, giving 60 interval-frequency spot checks. Every interval certificate passed; the minimum ratio of certified lower bound to high-precision true smallest singular value was 0.72078. These spot checks independently test the implementation; the proof itself is the directed-rounded residual calculation, not the sampled high-precision grid.
+
+\begin{figure}[H]\centering\includegraphics[width=.92\textwidth]{m01_frequency_bounds.png}\caption{Actual smallest singular values for an 80-state reference chain and verified lower bounds over frequency intervals, together with a global Hermitian-part certificate.}\end{figure}
+
+\section{Reproducibility}
+The following commands reproduce the 5,000-state certificate, independent high-precision spot checks and plot:
+\begin{verbatim}
+PYTHONPATH=src python experiments/verify_demo.py \
+  --n 5000 --precision 60 \
+  --output results/rerun_2026-12-11/frequency_bound_demo_n5000.json
+PYTHONPATH=src python experiments/validate_with_mpmath.py
+PYTHONPATH=src python experiments/plot_frequency_certificates.py
+pytest -q
+\end{verbatim}
+
+\section{Limitations}
+The global Hermitian-part bound is powerful when available but can be conservative or fail for general non-normal systems. The anchor-based route is more general but depends on a rigorously enclosed inverse residual and norm. The results certify the stored matrix coefficients, not uncertainty in the model data that produced them.
+
+\end{document}

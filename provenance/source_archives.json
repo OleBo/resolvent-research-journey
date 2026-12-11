@@ -1,0 +1,41 @@
+{
+  "inputs": [
+    {
+      "filename": "resolvent_research_archive_v0.4.0(1).zip",
+      "role": "canonical research source, experiment data, tests and original reports",
+      "uploaded_by_user": true,
+      "size_bytes": 2229221,
+      "sha256": "900d1c3a12d19838b220f01fc9e19a740f9eebc52a46c621273bf345490ca9e9"
+    },
+    {
+      "filename": "resolvent_gain_enclosure.zip",
+      "role": "earlier standalone continuous-band report and package; bundled virtual environment excluded",
+      "uploaded_by_user": true,
+      "size_bytes": 85877921,
+      "sha256": "9ba26cbb0d14170d77d41f682cb04f4ca1ef376da619e9fc0c2b913a1fd3390a"
+    },
+    {
+      "filename": "resolvent_reproducibility_handoff_2026-12-11.zip",
+      "role": "patched source, raw comparison runs, logs and reproduction audit",
+      "uploaded_by_user": true,
+      "size_bytes": 2491966,
+      "sha256": "d89aae8379e26ea339346179a51282e95c7a0fb9d93ac32762f4a50aaa075bb6"
+    },
+    {
+      "filename": "hybrid_rk_verifier_ieee39_2026-12-11.zip",
+      "role": "reduced IEEE39-based swing DAE hybrid benchmark",
+      "uploaded_by_user": true,
+      "size_bytes": 70208,
+      "sha256": "27113c0af49b85870d3a5d81a0a266d44fde5a091722f8e6c928ef0e305aa3f3"
+    },
+    {
+      "filename": "andes_native_ieee39_2026-12-11.zip",
+      "role": "native ANDES exporter harness and synthetic integration fixtures; native ANDES solve absent",
+      "uploaded_by_user": true,
+      "size_bytes": 79453,
+      "sha256": "459b57a6a38ce9f25b61c11df91f9d456f459feae8c4ef58e9dd47dd79028343"
+    }
+  ],
+  "assembly_date": "2026-12-11",
+  "policy": "Source and results were curated from supplied archives; no .venv, pytest cache, __MACOSX metadata, or .DS_Store files were copied."
+}

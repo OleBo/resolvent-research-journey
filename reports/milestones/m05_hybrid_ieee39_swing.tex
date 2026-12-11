@@ -1,0 +1,60 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm]{geometry}
+\usepackage{fontspec}
+\setmainfont{Latin Modern Roman}
+\usepackage{amsmath,amssymb,mathtools,bm}
+\usepackage{booktabs,tabularx,array,longtable}
+\usepackage{graphicx,float}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{microtype}
+\emergencystretch=2em
+\usepackage{enumitem}
+\setlist{nosep}
+\hypersetup{colorlinks=true,linkcolor=blue!45!black,urlcolor=blue!45!black,citecolor=blue!45!black}
+\graphicspath{{figures/}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Hinf}{H_{\infty}}
+\newcommand{\norm}[1]{\left\lVert #1\right\rVert}
+\newcommand{\sigmin}{\sigma_{\min}}
+\newcommand{\sigmax}{\sigma_{\max}}
+\title{Milestone 05 — Hybrid Predictor and Full-Order Verifier on an IEEE39-Based Swing DAE}
+\author{Olaf Bochmann\\\small Reproducible research journey on resolvent computation}
+\date{11 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+This milestone connects an adaptive tangential rational-Krylov predictor to a full-order interval verifier. A local frequency interval is certified on a 58-coordinate reduced IEEE39-based swing descriptor model; a wider band remains unresolved and no computational speedup is demonstrated.
+\end{abstract}
+\tableofcontents\vspace{1em}
+
+\section{Hybrid architecture}
+The rational-Krylov predictor is allowed to propose frequency partition breakpoints only. It does not provide any value used in certificate arithmetic. The full-order verifier receives the original descriptor matrices $A,E,B,C,D$ and independently computes shifted-invertibility margins, primal/dual residual bounds, gain enclosures, interval coverage and gap checks.
+
+\section{Reduced IEEE39-based descriptor model}
+The 58-coordinate model comprises 10 rotor angles, 10 speed states and 38 algebraic bus-angle variables. The mass matrix has rank 20. Inputs are additive active-load disturbance ports at buses 15, 20 and 23; outputs are generator speed deviations for buses 30--39. This is a reduced classical swing / lossless active-power network model based on the IEEE39 network data, not a native full dynamic ANDES model. It assumes $X_d'=0.10$ p.u., approximates balanced injections and omits detailed subtransient, excitation, governor, reactive-power and dynamic-load models.
+
+\section{Local-band certificate}
+On $[7.4,7.9]$ rad/s, the hybrid method certified
+\[
+0.00278397076388502146556\leq\Gamma\leq0.00322708623858251382308,
+\]
+with 11 cells and 14 point evaluations. The matched uniform verifier certified
+\[
+0.00278159025725062910153\leq\Gamma\leq0.00326001194976005317481,
+\]
+with 10 cells and 14 evaluations. Both met the configured gap. Across five observations, median runtimes were 12.067 s and 12.041 s, respectively. There is no demonstrated speedup; the hybrid result is slightly narrower at essentially the same cost.
+
+\begin{figure}[H]\centering\includegraphics[width=.95\textwidth]{m05_ieee39_local_band.png}\caption{The sampled full-order sweep is diagnostic. Only the two interval enclosures over $[7.4,7.9]$ are certificates.}\end{figure}
+
+\section{Wider-band result}
+The complete $[4,10]$ rad/s interval remains unresolved. Some cells have no positive verified interval lower bound at the current widths; other cells have excessively conservative gain upper bounds. The verifier properly declines certification. Reduced-model candidates near 5.676, 6.659, 7.669 and 8.012 rad/s are partitioning hints, not proof that all peaks have been found.
+
+\section{Reproducibility and status}
+The complete original local run, timing repetitions, sample curve, descriptor matrices code, model construction and tests are preserved in the package. The report's \texttt{validate\_recorded\_ieee39.py} script checks the stored certificate flags, exports a CSV comparison and recreates the figure. The original full run script is available under \texttt{benchmarks/run\_ieee39\_hybrid.py}; its re-execution exceeded the current run budget during repository assembly, so the archived run is identified as the evidence source.
+
+\section{Limitations}
+The certificate applies to the stored reduced linear model coefficients, not uncertainty in network data, parameter assumptions or model construction. Generalized eigenvalues and Schur-transfer agreement are floating-point diagnostics, not verified pencil regularity or stability proofs. No global $\Hinf$ statement is made.
+
+\end{document}

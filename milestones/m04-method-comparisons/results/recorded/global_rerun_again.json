@@ -1,0 +1,102 @@
+[
+  {
+    "N": 4,
+    "n": 8,
+    "dense": {
+      "elapsed": 0.0015559549999579758,
+      "lower": 0.49984375,
+      "upper": 0.5001953124999999,
+      "tests": 9,
+      "rel_width_to_exact": 0.0007031249999999156
+    },
+    "smv": {
+      "elapsed": 0.1400301319999926,
+      "lower": 0.49984375,
+      "upper": 0.5001953124999999,
+      "tests": 11,
+      "converged": true,
+      "reason": "threshold bisection reached requested bracket width",
+      "rel_width_to_exact": 0.0007031249999999156
+    }
+  },
+  {
+    "N": 8,
+    "n": 16,
+    "dense": {
+      "elapsed": 0.005234989999962636,
+      "lower": 0.49984375,
+      "upper": 0.5001953124999999,
+      "tests": 9,
+      "rel_width_to_exact": 0.0007031249999999156
+    },
+    "smv": {
+      "elapsed": 0.2810612019999894,
+      "lower": 0.49984375,
+      "upper": 0.5001953124999999,
+      "tests": 11,
+      "converged": true,
+      "reason": "threshold bisection reached requested bracket width",
+      "rel_width_to_exact": 0.0007031249999999156
+    }
+  },
+  {
+    "N": 16,
+    "n": 32,
+    "dense": {
+      "elapsed": 0.00791745300000457,
+      "lower": 0.49984375,
+      "upper": 0.5001953124999999,
+      "tests": 9,
+      "rel_width_to_exact": 0.0007031249999999156
+    },
+    "smv": {
+      "elapsed": 0.5230792429999838,
+      "lower": 0.49984375,
+      "upper": 0.5001953124999999,
+      "tests": 11,
+      "converged": true,
+      "reason": "threshold bisection reached requested bracket width",
+      "rel_width_to_exact": 0.0007031249999999156
+    }
+  },
+  {
+    "N": 32,
+    "n": 64,
+    "dense": {
+      "elapsed": 0.04461529000002429,
+      "lower": 0.49984375,
+      "upper": 0.5001953124999999,
+      "tests": 9,
+      "rel_width_to_exact": 0.0007031249999999156
+    },
+    "smv": {
+      "elapsed": 1.3050195010000039,
+      "lower": 0.49984375,
+      "upper": 0.5001953124999999,
+      "tests": 11,
+      "converged": true,
+      "reason": "threshold bisection reached requested bracket width",
+      "rel_width_to_exact": 0.0007031249999999156
+    }
+  },
+  {
+    "N": 64,
+    "n": 128,
+    "dense": {
+      "elapsed": 0.24571410100003277,
+      "lower": 0.49984375,
+      "upper": 0.5001953124999999,
+      "tests": 9,
+      "rel_width_to_exact": 0.0007031249999999156
+    },
+    "smv": {
+      "elapsed": 6.620157016999997,
+      "lower": 0.49984375,
+      "upper": 0.5001953124999999,
+      "tests": 11,
+      "converged": true,
+      "reason": "threshold bisection reached requested bracket width",
+      "rel_width_to_exact": 0.0007031249999999156
+    }
+  }
+]

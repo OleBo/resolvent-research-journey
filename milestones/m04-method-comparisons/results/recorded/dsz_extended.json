@@ -1,0 +1,24 @@
+[
+  {
+    "N": 256,
+    "n": 512,
+    "max_basis": 100,
+    "basis": 100,
+    "elapsed_s": 3.3734017689998836,
+    "gain": 0.499978941396771,
+    "relative_error": 4.2117206457970013e-05,
+    "factorizations": 50,
+    "shift_solves": 51
+  },
+  {
+    "N": 512,
+    "n": 1024,
+    "max_basis": 140,
+    "basis": 104,
+    "elapsed_s": 4.567803359000209,
+    "gain": 0.0076526337983684,
+    "relative_error": 0.9846947324032632,
+    "factorizations": 53,
+    "shift_solves": 54
+  }
+]

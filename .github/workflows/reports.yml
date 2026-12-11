@@ -1,0 +1,34 @@
+name: Build publication reports
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "reports/**"
+      - "scripts/build_reports.sh"
+  pull_request:
+    paths:
+      - "reports/**"
+      - "scripts/build_reports.sh"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-reports:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install LuaLaTeX toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y texlive-luatex texlive-latex-extra texlive-fonts-recommended texlive-pictures
+      - name: Compile all reports
+        run: bash scripts/build_reports.sh
+      - name: Upload report PDFs
+        uses: actions/upload-artifact@v4
+        with:
+          name: resolvent-research-reports
+          path: docs/assets/reports/*.pdf
+          if-no-files-found: error

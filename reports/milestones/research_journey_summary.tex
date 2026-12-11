@@ -1,0 +1,88 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm]{geometry}
+\usepackage{fontspec}
+\setmainfont{Latin Modern Roman}
+\usepackage{amsmath,amssymb,mathtools,bm}
+\usepackage{booktabs,tabularx,array,longtable}
+\usepackage{graphicx,float}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{microtype}
+\emergencystretch=2em
+\usepackage{enumitem}
+\setlist{nosep}
+\hypersetup{colorlinks=true,linkcolor=blue!45!black,urlcolor=blue!45!black,citecolor=blue!45!black}
+\graphicspath{{figures/}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Hinf}{H_{\infty}}
+\newcommand{\norm}[1]{\left\lVert #1\right\rVert}
+\newcommand{\sigmin}{\sigma_{\min}}
+\newcommand{\sigmax}{\sigma_{\max}}
+\title{From Matrix-Free Resolvent Computation to Verified Input--Output Response}
+\author{Olaf Bochmann\\\small Reproducible research journey on resolvent computation}
+\date{9–11 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+This report summarises the chronological research programme: matrix-free transfer computation, verified shifted-resolvent bounds, continuous-band gain enclosures, adaptive large-scale computation, method comparisons, a hybrid predictor/full-order verifier on a reduced IEEE39 swing descriptor model, and a prepared native ANDES DAE extraction harness. It distinguishes established calculations from unresolved experiments and unexecuted native integration.
+\end{abstract}
+\tableofcontents\vspace{1em}
+
+\section{Executive summary}
+This repository records a short, intensive research journey from matrix-free input--output resolvent computation to verified continuous-frequency response enclosures and a predictor--verifier architecture for descriptor systems. The chronological progression is not a sequence of uninterrupted successes: each stage preserves failed comparisons, unresolved cells and uncompleted native integrations alongside positive results.
+
+\begin{figure}[H]\centering\includegraphics[width=\textwidth]{research_timeline.png}\caption{Development sequence and dates, reconstructed from the supplied source archives and experiment reports.}\end{figure}
+
+\section{Milestone chronology}
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{p{0.06\textwidth}p{0.30\textwidth}p{0.18\textwidth}p{0.36\textwidth}}
+\toprule No. & Milestone & Date & Evidence / status\\\midrule
+00 & Goal-oriented sparse resolvent prototype & 9 Dec & Matrix-free primal/adjoint solves, block Arnoldi and output-oriented residual correction; numerical estimates only.\\
+01 & Verified shifted-resolvent lower bounds & 9--10 Dec & 5,000-state global Hermitian-part margin; anchor and interval checks independently spot-checked with high precision.\\
+02 & Continuous-band gain certification & 10 Dec & 3-state MIMO example certified over $[-1,2]$ with a 61-cell full cover.\\
+03 & Adaptive large-scale solver and mixed precision & 9--11 Dec & 5,000-state repeated timing and accuracy study; mixed precision with higher-precision residual checks.\\
+04 & Method comparisons & 10--11 Dec & Comparisons with rational Krylov and diagnostic threshold methods; no demonstrated advantage for interval cost, official package not run.\\
+05 & Hybrid predictor/full-order verifier & 11 Dec & Local $[7.4,7.9]$ band certified on reduced IEEE39 swing DAE; wider band unresolved; no speedup.\\
+06 & Native ANDES extraction harness & 11 Dec & Export interface and synthetic tests packaged; native ANDES run remains unexecuted.\\
+\bottomrule\end{longtable}
+
+\section{The technical architecture that emerged}
+The computational design is now expressed as
+\[
+\boxed{\text{reduced prediction}\;\longrightarrow\;\text{full-order residual validation}\;\longrightarrow\;\text{continuous-band verification}.}
+\]
+The reduced model identifies frequencies and supplies no proof data. The original full-order operator is used for primal/dual residuals, shifted-invertibility checks, derivative/curvature bounds and gap-free interval coverage. A certificate is returned only when all required cells have positive verified margins and the requested enclosure gap is met.
+
+\section{Consolidated numerical evidence}
+\begin{table}[H]\centering\small
+\caption{Representative outcomes across milestones.}\begin{tabularx}{\textwidth}{p{0.18\textwidth}p{0.30\textwidth}X}
+\toprule Stage & Main result & Qualification\\\midrule
+Initial prototype & 1,200-state archived block-Arnoldi relative gain difference $8.95\times10^{-7}$ & Residual correction and projection errors are floating-point estimates unless separate bounds are proved.\\
+Shifted bounds & $n=5000$, $\operatorname{Herm}(i\omega I-A)\succeq I$ & Verified for the stored synthetic chain; not a universal bound for arbitrary non-normal systems.\\
+Continuous band & Gain in $[4.56393468,4.65193167]$ over $[-1,2]$ & Full continuous interval cover verified; sampled grid is not the proof.\\
+Adaptive solver & Mixed-precision median 0.636 s vs direct FP64 1.187 s & Five repeats on one container, matched output workload rather than identical algorithmic work.\\
+Comparators & Verified coarse bands complete through 32 states; strict 0.1\% complete through 16 & 32-state strict target timed out; SMV-style code is not the published certifier.\\
+Reduced IEEE39 swing DAE & Local $[7.4,7.9]$ interval certified by hybrid and uniform verifiers & Wider $[4,10]$ remains unresolved; no speed advantage.\\
+Native ANDES & 33 tests and two synthetic index-1/standard integration runs pass & ANDES absent; no native grid data export or power-system certificate.\\
+\bottomrule\end{tabularx}\end{table}
+
+\section{What the journey established}
+\begin{enumerate}
+\item Matrix-free response computation and reduced bases are useful for scalable candidate generation and repeated frequency evaluation.
+\item A verified lower bound for $\sigmin(i\omega E-A)$ is central to turning residual identities into rigorous transfer-error bounds.
+\item Taylor-based cell enclosures can prove a maximum gain over a finite continuous interval, not merely over a grid.
+\item Mixed precision can be effective on a well-structured sparse benchmark when true residual checks and fallback are retained; its conditional indicators are not themselves a continuous-band proof.
+\item A ROM predictor can be safely integrated with a full-order verifier by restricting the ROM to partition guidance. The first IEEE39-based local example confirms the architecture but not a speedup.
+\end{enumerate}
+
+\section{What remains open}
+The current record does not establish a general computational advantage, a verified global $\Hinf$ certificate for the power-system model, or a native ANDES experiment. The most important next technical gates are a real ANDES operating-point export; interval validation of equilibrium/Jacobian/pencil data; full-band refinement with sharper shifted-invertibility and gain bounds; a rigorous stability and high-frequency-tail argument; and a faithful benchmark against published global $\Hinf$ software using comparable certification standards.
+
+\section{Reproducibility and provenance}
+Every milestone has an independent Python package, tests, experiment runner and report. Raw outputs are retained under each milestone's \texttt{results/recorded/} tree; new runs are placed under separate rerun directories. The project includes a one-command test runner, a quick experiment orchestrator, pinned/declared dependency specifications, GitHub Actions for CI and Pages, and a SHA-256 manifest. The oversized virtual environment from the standalone archive was excluded. No software license has been assigned; redistribution permissions should not be inferred until the maintainer selects and adds a license.
+
+\section{Conclusion}
+The principal contribution of this research journey is an increasingly rigorous workflow for observable resolvent analysis: from response estimation, through goal-oriented residuals and adaptive reduced models, to continuous-band verification on the full-order operator. The results are promising but deliberately bounded. The repository documents both the mathematical machinery and the evidence required before a stronger scientific claim can be made.
+
+\end{document}

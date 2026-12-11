@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: >-
+  Cite this research archive as a chronological record of the resolvent research
+  prototypes, experiments, reports and documentation. Cite individual papers
+  and third-party software separately where appropriate.
+title: "The Resolvent Research Journey: From Goal-Oriented Computation to Verified Frequency-Band Analysis"
+authors:
+  - family-names: Bochmann
+    given-names: Olaf
+date-released: 2026-12-11
+version: 0.1.0
+type: software
+keywords:
+  - resolvent analysis
+  - H-infinity norm
+  - rational Krylov methods
+  - interval arithmetic
+  - descriptor systems
+  - power system dynamics

@@ -1,0 +1,12 @@
+{
+  "source": "Recorded experiment from 11 December 2026; this script validates and post-processes stored outputs only.",
+  "hybrid_certified": true,
+  "uniform_certified": true,
+  "hybrid_cells": 11,
+  "uniform_cells": 10,
+  "hybrid_evaluations": 14,
+  "uniform_evaluations": 14,
+  "full_band_status": "unresolved; no global H-infinity claim",
+  "full_band_recorded_certified": false,
+  "claim_limit": "The sampled full-order curve is diagnostic only; local bounds are the only certificates in this benchmark."
+}

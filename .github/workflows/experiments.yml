@@ -1,0 +1,45 @@
+name: Reproducible experiments
+
+on:
+  workflow_dispatch:
+    inputs:
+      include_large:
+        description: Repeat the 5,000-state timing benchmark (longer)
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  experiments:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+      - name: Install research dependencies
+        run: python -m pip install -r requirements-dev.txt
+      - name: Run quick reproducibility workflow
+        run: python scripts/run_experiments.py --quick
+      - name: Run large adaptive timing experiment
+        if: ${{ inputs.include_large }}
+        run: python scripts/run_experiments.py --include-large
+        env:
+          OPENBLAS_NUM_THREADS: "1"
+          OMP_NUM_THREADS: "1"
+          MKL_NUM_THREADS: "1"
+      - name: Upload experiment outputs
+        uses: actions/upload-artifact@v4
+        with:
+          name: resolvent-experiment-outputs
+          path: |
+            milestones/**/results/rerun_*/
+            milestones/**/results/reproduced_analysis/
+            milestones/**/results/n5000/
+          if-no-files-found: warn

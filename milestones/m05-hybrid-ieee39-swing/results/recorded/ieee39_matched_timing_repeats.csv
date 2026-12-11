@@ -1,0 +1,11 @@
+observation,run_context,method,runtime_seconds,cells,evaluations,certified,target_met
+1,run_1,hybrid,12.011,11,14,True,True
+2,run_2,hybrid,12.486,11,14,True,True
+3,matched_repeat_1,hybrid,11.968,11,14,True,True
+4,run_3,hybrid,12.067,11,14,True,True
+1,run_1,uniform,11.86,10,14,True,True
+2,run_2,uniform,12.217,10,14,True,True
+3,matched_repeat_1,uniform,12.041,10,14,True,True
+4,run_3,uniform,12.44,10,14,True,True
+5,final_reproduction_after_model_scope_edit,hybrid,12.37,11,14,True,True
+5,final_reproduction_after_model_scope_edit,uniform,11.958,10,14,True,True

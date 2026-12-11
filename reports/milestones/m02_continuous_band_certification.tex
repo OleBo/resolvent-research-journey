@@ -1,0 +1,62 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm]{geometry}
+\usepackage{fontspec}
+\setmainfont{Latin Modern Roman}
+\usepackage{amsmath,amssymb,mathtools,bm}
+\usepackage{booktabs,tabularx,array,longtable}
+\usepackage{graphicx,float}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{microtype}
+\emergencystretch=2em
+\usepackage{enumitem}
+\setlist{nosep}
+\hypersetup{colorlinks=true,linkcolor=blue!45!black,urlcolor=blue!45!black,citecolor=blue!45!black}
+\graphicspath{{figures/}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Hinf}{H_{\infty}}
+\newcommand{\norm}[1]{\left\lVert #1\right\rVert}
+\newcommand{\sigmin}{\sigma_{\min}}
+\newcommand{\sigmax}{\sigma_{\max}}
+\title{Milestone 02 — Continuous-Band Input--Output Gain Certification}
+\author{Olaf Bochmann\\\small Reproducible research journey on resolvent computation}
+\date{10 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+This report presents a continuous-frequency enclosure of the maximum input--output resolvent gain. The construction combines goal-oriented primal/dual residual bounds, frequency derivatives, interval-cell curvature estimates, and adaptive subdivision. The demonstration certifies a non-normal MIMO transfer function over an entire finite band.
+\end{abstract}
+\tableofcontents\vspace{1em}
+
+\section{Objective}
+The pointwise gain of a transfer matrix is $\gamma(\omega)=\sigmax(H(i\omega))$. A sampled frequency grid can miss a peak between nodes. The continuous-band method combines a pointwise primal/dual residual identity, an adjoint estimate for $H'(\omega)$, a curvature bound over each interval cell, and a gap-free interval cover.
+
+For $M(\omega)=i\omega I-A$, the key derivatives are
+\[
+H'(\omega)=-iCM(\omega)^{-2}B,\qquad
+H''(\omega)=-2CM(\omega)^{-3}B.
+\]
+If $\sigmin(M(\omega))\geq\beta_j>0$ throughout a cell centred at $\omega_j$ with radius $h_j$, then
+\[
+\norm{H''(\omega)}_2\leq\frac{2\norm{C}_2\norm{B}_2}{\beta_j^3}.
+\]
+A Taylor/Lipschitz majorant therefore bounds the entire cell, not just its sampled centre.
+
+\section{Certified three-state MIMO example}
+The reproducible model is a stable non-normal upper-triangular $3\times3$ matrix, with two inputs, two outputs, nonzero direct term $D$, and target band $[-1,2]$. At 80-digit interval precision the routine returned
+\[
+4.56393468488062365\leq \sup_{\omega\in[-1,2]}\sigmax(H(i\omega))
+\leq4.65193166711649452.
+\]
+The enclosure width was $0.08799698$, below the requested absolute gap $0.1$. The proof covered all 61 interval cells, using 119 evaluations and 58 subdivisions. The dense 801-point sweep has a sampled maximum near $\omega=0.0125$; this curve is diagnostic only and does not establish the bound.
+
+\begin{figure}[H]\centering\includegraphics[width=.94\textwidth]{m02_continuous_band.png}\caption{Sampled transfer gain, global certified endpoints and cell upper bounds. The dashed global endpoints are certified; the sampled curve is diagnostic.}\end{figure}
+
+\section{Reproducibility}
+Install the package, run \texttt{pytest -q}, and execute \texttt{python run\_gain\_band\_demo.py}. The script writes the interval certificate JSON, summary JSON and figure. The report sources for the mathematical derivation are preserved in \texttt{reports/original/}.
+
+\section{Verification boundary}
+A mathematically valid inequality becomes a numerical certificate only when all quantities it uses are enclosed: shifted invertibility margins, primal/dual residual norms, transfer matrix singular values, derivatives, and complete interval coverage. A standard floating-point SVD or sampled curve is not, by itself, a validated enclosure. The demonstrated result is finite-band; a global $\Hinf$ statement additionally needs a stability proof and an out-of-band tail bound.
+
+\end{document}
