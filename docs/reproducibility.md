@@ -137,7 +137,7 @@ Under `results/`, `recorded/` means data from the earlier experiment archives. `
 
 ## Assembly validation record
 
-The repository assembly test and experiment snapshot is kept in [`ASSEMBLY_CHECKS.md`](../ASSEMBLY_CHECKS.md). It records the exact 75-test result, representative experiment reruns, report compilation and the fact that the local MkDocs executable was not available during assembly.
+The repository assembly test and experiment snapshot is kept in [`ASSEMBLY_CHECKS.md`](ASSEMBLY_CHECKS.md). It records the exact 75-test result, representative experiment reruns, report compilation and the fact that the local MkDocs executable was not available during assembly.
 
 ## Determinism and timing
 

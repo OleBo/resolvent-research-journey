@@ -41,7 +41,7 @@ The order above follows the research development. Some experiments overlap in ca
 - **[Journey summary report (PDF)](docs/assets/reports/research_journey_summary.pdf)** — integrated narrative, milestone table, figures and limitations.
 - **[Chronology and key findings](docs/chronology.md)** — what changed at each stage and why.
 - **[Reproducibility guide](docs/reproducibility.md)** — environments, test commands, experiments and provenance.
-- **[Assembly validation snapshot](ASSEMBLY_CHECKS.md)** — final test counts, rerun highlights and known environment limitations.
+- **[Assembly validation snapshot](docs/ASSEMBLY_CHECKS.md)** — final test counts, rerun highlights and known environment limitations.
 - **[Results and figures](docs/results.md)** — the principal numerical findings and visualizations.
 - **[Limitations and open questions](docs/limitations.md)** — what is and is not established.
 
